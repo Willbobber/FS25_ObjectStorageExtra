@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<modDesc descVersion="116">
+    <author>Oscar Mods</author>
+    <version>0.0.2.0</version>
+
+    <title>
+        <en>Object Storage Extra</en>
+    </title>
+
+    <description>
+        <en><![CDATA[Selective object storage: shelves and racks whose boards each accept only the parts you choose (for example one board for large air filter boxes, one for medium, one for batteries).
+
+Place the racks yourself from on foot (Left Shift + L), snap them into rows and corners, choose 2 to 5 boards, and set what each board accepts (Left Shift + R at a rack). Parts from Advanced Damage System (air filters, batteries, oil and coolant tubs, grease, spare parts boxes) are stored by hand with R, by setting them down in front of the rack, or by pallet, are shown on the boards at their real size, and are taken back out one exact item at a time.
+
+Advanced Damage System is needed to have something to store. Early version: multiplayer is not tested yet.]]></en>
+    </description>
+	
+	<iconFilename>icon_OSE.dds</iconFilename>
+	
+    <multiplayer supported="true"/>
+
+    <extraSourceFiles>
+        <sourceFile filename="lua/OSE_Debug.lua"/>
+        <sourceFile filename="lua/OSE_Catalog.lua"/>
+        <sourceFile filename="lua/OSE_Registry.lua"/>
+        <sourceFile filename="lua/OSE_Placer.lua"/>
+        <sourceFile filename="lua/OSE_Events.lua"/>
+        <sourceFile filename="lua/OSE_Interact.lua"/>
+        <sourceFile filename="lua/OSE_SetupDialog.lua"/>
+        <sourceFile filename="lua/OSE_PalletUnload.lua"/>
+    </extraSourceFiles>
+
+    <placeableSpecializations>
+        <specialization name="oseRack" className="OSE_Rack" filename="lua/OSE_Rack.lua"/>
+    </placeableSpecializations>
+
+    <placeableTypes>
+        <!-- the game's object storage + our layout specialization -->
+        <type name="oseRack" parent="objectStorage" filename="$dataS/scripts/placeables/Placeable.lua">
+            <specialization name="oseRack"/>
+        </type>
+    </placeableTypes>
+
+    <storeItems>
+        <storeItem xmlFilename="xml/rackStraight.xml"/>
+        <storeItem xmlFilename="xml/rackCorner.xml"/>
+    </storeItems>
+
+    <actions>
+        <action name="OSE_PLACE" category="ONFOOT"/>
+        <action name="OSE_REMOVE" category="ONFOOT"/>
+        <action name="OSE_CONFIRM" category="ONFOOT"/>
+        <action name="OSE_LOCK" category="ONFOOT"/>
+        <action name="OSE_WALL_LOCK" category="ONFOOT"/>
+        <action name="OSE_VARIANT_NEXT" category="ONFOOT"/>
+        <action name="OSE_VARIANT_PREV" category="ONFOOT"/>
+        <action name="OSE_TURN_LEFT" category="ONFOOT"/>
+        <action name="OSE_TURN_RIGHT" category="ONFOOT"/>
+        <action name="OSE_SETUP" category="ONFOOT"/>
+    </actions>
+
+    <inputBinding>
+        <actionBinding action="OSE_PLACE">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_l"/>
+        </actionBinding>
+        <actionBinding action="OSE_REMOVE">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_k"/>
+        </actionBinding>
+        <!-- the second binding keeps Enter working while the lock key (Left Shift) is held -->
+        <actionBinding action="OSE_CONFIRM">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_return" index="1"/>
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_return" index="2"/>
+        </actionBinding>
+        <!-- OSE_LOCK and OSE_WALL_LOCK are read straight from the keyboard by the placer (a lone Shift / Alt cannot be a
+             normal on-foot key event: Shift is the game's run key; Alt is only the mode tap) -->
+        <actionBinding action="OSE_LOCK">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift"/>
+        </actionBinding>
+        <actionBinding action="OSE_WALL_LOCK">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt"/>
+        </actionBinding>
+        <actionBinding action="OSE_VARIANT_NEXT">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_o"/>
+        </actionBinding>
+        <actionBinding action="OSE_VARIANT_PREV">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_i"/>
+        </actionBinding>
+        <!-- read straight from the keyboard by OSE_Interact (Shift+R is also the plate stand's remove key) -->
+        <actionBinding action="OSE_SETUP">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_r"/>
+        </actionBinding>
+        <actionBinding action="OSE_TURN_LEFT">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_q"/>
+        </actionBinding>
+        <actionBinding action="OSE_TURN_RIGHT">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_e"/>
+        </actionBinding>
+    </inputBinding>
+
+    <l10n>
+        <text name="input_OSE_PLACE"><en>Rack: place from my view / stop placing</en></text>
+        <text name="input_OSE_REMOVE"><en>Rack: remove the nearest rack (sell)</en></text>
+        <text name="input_OSE_CONFIRM"><en>Rack: place it here</en></text>
+        <text name="input_OSE_LOCK"><en>Rack: snap to the nearest rack (hold)</en></text>
+        <text name="input_OSE_WALL_LOCK"><en>Rack: placing mode - wall + floor / wall / free (tap)</en></text>
+        <text name="ose_placeStart"><en>Place racks</en></text>
+        <text name="ose_removeStart"><en>Remove nearest rack</en></text>
+        <text name="ose_hintMode1"><en>Mode: WALL + FLOOR lock - tap [%s] for wall only. Q / E = quarter turn</en></text>
+        <text name="ose_hintMode2"><en>Mode: WALL lock (height where you look) - tap [%s] for free. Q / E = quarter turn</en></text>
+        <text name="ose_hintMode3"><en>Mode: FREE - tap [%s] for wall + floor. Q / E = turn</en></text>
+        <text name="ose_hintNoWall"><en>No wall near: free turn with Q / E</en></text>
+        <text name="ose_hintSnap"><en>Hold [%s] to snap to the nearest rack</en></text>
+        <text name="ose_placeFloor"><en>Look at a floor or a wall to place the rack</en></text>
+        <text name="input_OSE_VARIANT_NEXT"><en>Rack: next layout (number of boards)</en></text>
+        <text name="input_OSE_VARIANT_PREV"><en>Rack: straight / corner</en></text>
+        <text name="input_OSE_SETUP"><en>Rack: set up what each board accepts</en></text>
+        <text name="input_OSE_TURN_LEFT"><en>Rack: turn left</en></text>
+        <text name="input_OSE_TURN_RIGHT"><en>Rack: turn right</en></text>
+
+        <text name="ose_rackStraightName"><en>Parts rack</en></text>
+        <text name="ose_rackCornerName"><en>Parts rack - corner</en></text>
+        <text name="ose_rackFunction"><en>Shelving for workshop parts. Each board can be set to hold one kind of part.</en></text>
+
+        <text name="ose_placeStop"><en>Stop placing</en></text>
+        <text name="ose_placeConfirm"><en>Place rack here (or left mouse button)</en></text>
+        <text name="ose_placeLock"><en>Lock to nearest rack (hold)</en></text>
+        <text name="ose_placeNext"><en>Next layout (boards)</en></text>
+        <text name="ose_placePrev"><en>Straight / corner rack</en></text>
+        <text name="ose_placeTurnLeft"><en>Turn left</en></text>
+        <text name="ose_placeTurnRight"><en>Turn right</en></text>
+        <text name="ose_placeType"><en>Rack: %s, %s</en></text>
+        <text name="ose_layout1"><en>2 boards (low gap)</en></text>
+        <text name="ose_layout2"><en>2 boards (high gap)</en></text>
+        <text name="ose_layout3"><en>3 boards</en></text>
+        <text name="ose_layout4"><en>4 boards (tall gap at the top)</en></text>
+        <text name="ose_layout5"><en>4 boards (tall gap at the bottom)</en></text>
+        <text name="ose_layout6"><en>5 boards</en></text>
+        <text name="ose_depositKey"><en>Put on the rack</en></text>
+        <text name="ose_depositStored"><en>Part stored on the rack</en></text>
+        <text name="ose_depositFull"><en>The rack is full</en></text>
+        <text name="ose_dropNotSet"><en>%s: nothing on this rack is set to take it</en></text>
+        <text name="ose_dropNoRoom"><en>%s: no room on the boards set to take it</en></text>
+        <text name="ose_dropFull"><en>%s: this rack is full</en></text>
+        <text name="ose_dropRefused"><en>%s: cannot be stored here</en></text>
+        <text name="ose_depositNotAccepted"><en>This part is not accepted here</en></text>
+        <text name="ose_depositNothing"><en>You are not holding a part</en></text>
+        <text name="ose_depositNoAccess"><en>This rack belongs to another farm</en></text>
+        <text name="ose_depositTooBig"><en>This part is too big for the boards of this rack</en></text>
+        <text name="ose_depositFailed"><en>That did not work at this rack</en></text>
+        <text name="ose_menuKey"><en>Rack: take a part / set up</en></text>
+        <text name="ose_menuTitle"><en>Parts rack</en></text>
+        <text name="ose_menuText"><en>Pick a part to take it in your hand, or set up the boards.</en></text>
+        <text name="ose_menuTextEmpty"><en>The rack is empty. Set up what each board holds.</en></text>
+        <text name="ose_menuSetup"><en>Set up boards ...</en></text>
+        <text name="ose_menuSetupTitle"><en>Set up boards</en></text>
+        <text name="ose_menuSetupText"><en>Pick a board to choose what it holds. The number in brackets is how many parts are on it; only an empty board can be changed.</en></text>
+        <text name="ose_menuContentText"><en>What should %s hold?</en></text>
+        <text name="ose_menuDone"><en>Done</en></text>
+        <text name="ose_boardN"><en>Board %d</en></text>
+        <text name="ose_boardBottom"><en>bottom</en></text>
+        <text name="ose_boardTop"><en>top</en></text>
+        <text name="ose_setupDone"><en>Board set</en></text>
+        <text name="ose_setupNotEmpty"><en>That board still holds parts the new setting would not accept - take them off first</en></text>
+        <text name="ose_takeHandsFull"><en>Your hands are not free</en></text>
+        <text name="ose_takeGone"><en>That part is no longer on the rack</en></text>
+        <text name="ose_placeLocked"><en>Locked to rack</en></text>
+        <text name="ose_placeLook"><en>Look at the floor or a wall to place the rack</en></text>
+        <text name="ose_placeOverlap"><en>Cannot place here: it overlaps another rack</en></text>
+        <text name="ose_placeTrigger"><en>Cannot place here: the standing area crosses another rack's</en></text>
+        <text name="ose_placeNoItem"><en>The rack is not in the shop list (mod not loaded correctly)</en></text>
+        <text name="ose_placeFailed"><en>The rack could not be placed here</en></text>
+        <text name="ose_placeNoMoney"><en>Not enough money for the rack</en></text>
+        <text name="ose_placeNoPermission"><en>You are not allowed to buy placeables for this farm</en></text>
+        <text name="ose_removeNone"><en>No rack of your farm within reach</en></text>
+        <text name="ose_removeNotEmpty"><en>Empty the rack first: stored parts would be lost</en></text>
+        <text name="ose_removeAsk"><en>Remove this rack? You get %s back.</en></text>
+        <text name="ose_removeTitle"><en>Remove rack</en></text>
+        <text name="ose_takeKey"><en>Take a part from the rack</en></text>
+        <text name="ose_takeTitle"><en>Parts rack</en></text>
+        <text name="ose_takeText"><en>Pick the part to take into your hand.</en></text>
+        <text name="ose_takeEmpty"><en>This rack is empty</en></text>
+        <text name="ose_setupHint"><en>[%s] Set up what each board accepts</en></text>
+        <text name="ose_setupBoardLabel"><en>Board to set up</en></text>
+        <text name="ose_setupYes"><en>Yes</en></text>
+        <text name="ose_setupNo"><en>No</en></text>
+        <text name="ose_setupSub"><en>%s accepts now: %s.  Parts on it: %d.</en></text>
+        <text name="ose_setupUnsaved"><en>(changed - press OK to lock it in)</en></text>
+        <text name="ose_setupScreenHint"><en>Click each item through its choices (No / a brand / Any brand) for this board, then OK to lock it in. "Items shown" turns the pages of the item list; a setting is kept when you turn the page. Items that cannot fit this rack are not listed. Something can only be taken away while none of it is on the board.</en></text>
+        <text name="ose_setupAnyBrand"><en>Any brand</en></text>
+        <text name="ose_refusedBrandHint"><en>Board %d takes it only as %s.</en></text>
+        <text name="ose_setupPageLabel"><en>Items shown</en></text>
+        <text name="ose_setupMarkerLabel"><en>Floor marker</en></text>
+        <text name="ose_setupMarkerOn"><en>On</en></text>
+        <text name="ose_setupMarkerOff"><en>Off</en></text>
+    </l10n>
+</modDesc>

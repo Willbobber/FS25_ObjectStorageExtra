@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- Object Storage Extra - "Set up boards" screen (Shift+R at a rack). Controller: lua/OSE_SetupDialog.lua.
+     Left: the rack (a drawn front view; a photo gui/racks/<group>.dds is shown behind it when the file exists),
+     the board being edited is highlighted. Right: the board selector and one Yes / No switch per kind of part.
+     All texts are set from the Lua side. Positions are pixels from the bottom-left of the content area. -->
+<GUI onOpen="onOpen" onClose="onClose">
+    <GuiElement profile="newLayer"/>
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg"/>
+
+    <GuiElement profile="oseSetupDialog" id="dialogElement" with="anchorMiddleCenter">
+        <ThreePartBitmap profile="fs25_dialogBgMiddle"/>
+        <ThreePartBitmap profile="fs25_dialogBgTop"/>
+        <ThreePartBitmap profile="fs25_dialogBgBottom"/>
+
+        <GuiElement profile="fs25_dialogContentContainer">
+            <Text profile="oseSetupTitle" id="titleText" position="30px 596px"/>
+            <Text profile="oseSetupSub" id="subText" position="340px 548px"/>
+
+            <!-- the rack -->
+            <Bitmap profile="oseSetupRackBg" id="rackBg" position="30px 40px"/>
+            <Bitmap profile="oseSetupRackPhoto" id="rackPhoto" position="30px 40px"/>
+            <Bitmap profile="oseSetupUpright" position="30px 40px"/>
+            <Bitmap profile="oseSetupUpright" position="282px 40px"/>
+            <Bitmap profile="oseSetupBoard" id="bar1" position="38px 50px"/>
+            <Bitmap profile="oseSetupBoard" id="bar2" position="38px 166px"/>
+            <Bitmap profile="oseSetupBoard" id="bar3" position="38px 282px"/>
+            <Bitmap profile="oseSetupBoard" id="bar4" position="38px 398px"/>
+            <Bitmap profile="oseSetupBoard" id="bar5" position="38px 515px"/>
+            <Text profile="oseSetupRackCaption" id="rackCaption" position="30px 8px"/>
+
+            <!-- which board -->
+            <Text profile="oseSetupRowLabel" id="boardLabel" position="340px 500px"/>
+            <MultiTextOption profile="oseSetupBoardOption" id="boardOption" position="505px 500px" onClick="onClickBoard" focusInit="onOpen"/>
+            <!-- which page of the item list -->
+            <Text profile="oseSetupRowLabel" id="pageLabel" position="880px 500px"/>
+            <MultiTextOption profile="oseSetupBoardOption" id="pageOption" position="1045px 500px" onClick="onClickPage"/>
+
+            <!-- what it accepts -->
+            <Text profile="oseSetupRowLabel" id="label1" position="340px 440px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content1" position="505px 440px" onClick="onClickContent1"/>
+            <Text profile="oseSetupRowLabel" id="label2" position="340px 396px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content2" position="505px 396px" onClick="onClickContent2"/>
+            <Text profile="oseSetupRowLabel" id="label3" position="340px 352px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content3" position="505px 352px" onClick="onClickContent3"/>
+            <Text profile="oseSetupRowLabel" id="label4" position="340px 308px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content4" position="505px 308px" onClick="onClickContent4"/>
+            <Text profile="oseSetupRowLabel" id="label5" position="340px 264px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content5" position="505px 264px" onClick="onClickContent5"/>
+            <Text profile="oseSetupRowLabel" id="label6" position="340px 220px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content6" position="505px 220px" onClick="onClickContent6"/>
+            <Text profile="oseSetupRowLabel" id="label7" position="690px 440px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content7" position="855px 440px" onClick="onClickContent7"/>
+            <Text profile="oseSetupRowLabel" id="label8" position="690px 396px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content8" position="855px 396px" onClick="onClickContent8"/>
+            <Text profile="oseSetupRowLabel" id="label9" position="690px 352px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content9" position="855px 352px" onClick="onClickContent9"/>
+            <Text profile="oseSetupRowLabel" id="label10" position="690px 308px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content10" position="855px 308px" onClick="onClickContent10"/>
+            <Text profile="oseSetupRowLabel" id="label11" position="690px 264px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content11" position="855px 264px" onClick="onClickContent11"/>
+            <Text profile="oseSetupRowLabel" id="label12" position="690px 220px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content12" position="855px 220px" onClick="onClickContent12"/>
+            <Text profile="oseSetupRowLabel" id="label13" position="1040px 440px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content13" position="1205px 440px" onClick="onClickContent13"/>
+            <Text profile="oseSetupRowLabel" id="label14" position="1040px 396px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content14" position="1205px 396px" onClick="onClickContent14"/>
+            <Text profile="oseSetupRowLabel" id="label15" position="1040px 352px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content15" position="1205px 352px" onClick="onClickContent15"/>
+            <Text profile="oseSetupRowLabel" id="label16" position="1040px 308px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content16" position="1205px 308px" onClick="onClickContent16"/>
+            <Text profile="oseSetupRowLabel" id="label17" position="1040px 264px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content17" position="1205px 264px" onClick="onClickContent17"/>
+            <Text profile="oseSetupRowLabel" id="label18" position="1040px 220px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="content18" position="1205px 220px" onClick="onClickContent18"/>
+
+            <!-- the rack's floor marker (whole rack, applied at once) -->
+            <Text profile="oseSetupRowLabel" id="markerLabel" position="340px 168px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="markerOption" position="505px 168px" onClick="onClickMarker"/>
+
+            <Text profile="oseSetupHint" id="hintText" position="340px 96px"/>
+        </GuiElement>
+
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonCancel" text="$l10n_button_back" onClick="onClickBack"/>
+            <Button profile="buttonOK" text="$l10n_button_ok" onClick="onClickOk" id="okButton"/>
+        </BoxLayout>
+    </GuiElement>
+
+    <GuiProfiles>
+        <Profile name="oseSetupDialog" extends="fs25_dialogBg"><size value="1420px 720px"/></Profile>
+
+        <Profile name="oseSetupTitle" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="1340px 32px"/><textSize value="24px"/><textBold value="true"/><textColor value="$preset_fs25_colorMainLight"/><textAlignment value="left"/><textVerticalAlignment value="middle"/></Profile>
+        <Profile name="oseSetupSub" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="1040px 40px"/><textSize value="15px"/><textColor value="$preset_fs25_colorMainLight"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textMaxNumLines value="2"/></Profile>
+        <Profile name="oseSetupHint" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="1040px 60px"/><textSize value="14px"/><textColor value="$preset_fs25_colorMainLight"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textMaxNumLines value="3"/></Profile>
+        <Profile name="oseSetupRackCaption" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="260px 24px"/><textSize value="14px"/><textColor value="$preset_fs25_colorMainLight"/><textAlignment value="center"/><textVerticalAlignment value="middle"/></Profile>
+        <Profile name="oseSetupRowLabel" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="160px 36px"/><textSize value="14px"/><textColor value="$preset_fs25_colorMainLight"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textMaxNumLines value="1"/></Profile>
+
+        <Profile name="oseSetupRackBg" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="260px 500px"/><imageSliceId value="gui.colorPreset"/><imageColor value="0.03 0.03 0.035 0.85"/></Profile>
+        <Profile name="oseSetupRackPhoto" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="260px 500px"/><imageColor value="1 1 1 1"/></Profile>
+        <Profile name="oseSetupUpright" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="8px 500px"/><imageSliceId value="gui.colorPreset"/><imageColor value="0.35 0.37 0.40 1"/></Profile>
+        <Profile name="oseSetupBoard" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="244px 12px"/><imageSliceId value="gui.colorPreset"/><imageColor value="0.55 0.57 0.60 1"/></Profile>
+
+        <Profile name="oseSetupRowOption" extends="fs25_multiTextOption"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="180px 36px"/><defaultProfileText value="oseSetupOptionText"/></Profile>
+        <Profile name="oseSetupBoardOption" extends="fs25_multiTextOption"><anchors value="0 0 0 0"/><pivot value="0 0"/><size value="330px 36px"/><defaultProfileText value="oseSetupBoardOptionText"/></Profile>
+        <Profile name="oseSetupOptionText" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><position value="36px 0px"/><size value="108px 36px"/><textSize value="15px"/><textBold value="true"/><textColor value="$preset_fs25_colorMainLight"/><textFocusedColor value="$preset_fs25_colorMainLight"/><textHighlightedColor value="$preset_fs25_colorMainLight"/><textAlignment value="center"/><textVerticalAlignment value="middle"/></Profile>
+        <Profile name="oseSetupBoardOptionText" extends="baseReference"><anchors value="0 0 0 0"/><pivot value="0 0"/><position value="36px 0px"/><size value="258px 36px"/><textSize value="17px"/><textBold value="true"/><textColor value="$preset_fs25_colorMainLight"/><textFocusedColor value="$preset_fs25_colorMainLight"/><textHighlightedColor value="$preset_fs25_colorMainLight"/><textAlignment value="center"/><textVerticalAlignment value="middle"/></Profile>
+    </GuiProfiles>
+</GUI>

@@ -1,0 +1,1020 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="racks.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="3" filename="$data/maps/textures/shared/props/metalShelf_diffuse.dds"/>
+    <File fileId="4" filename="$data/maps/textures/shared/props/metalShelf_normal.dds"/>
+    <File fileId="5" filename="$data/maps/textures/shared/props/metalShelf_specular.dds"/>
+    <File fileId="6" filename="$data/shared/warningStripes_diffuse.dds"/>
+    <File fileId="7" filename="$data/shared/warningStripes_normal.dds"/>
+    <File fileId="8" filename="$data/shared/warningStripes_specular.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="floorMarkers_mat" materialId="761">
+      <Texture fileId="6"/>
+      <Normalmap fileId="7"/>
+      <Glossmap fileId="8"/>
+    </Material>
+    <Material name="lambert1" materialId="5" diffuseColor="0.8 0.8 0.8 1" specularColor="0.501961 1 0">
+    </Material>
+    <Material name="metalShelf_mat" materialId="6">
+      <Texture fileId="3"/>
+      <Normalmap fileId="4"/>
+      <Glossmap fileId="5"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="racks.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="racks" nodeId="53">
+      <TransformGroup name="2Shelf01" nodeId="54">
+        <TransformGroup name="2Shelf01_clearAreas" nodeId="55">
+          <TransformGroup name="2Shelf01_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="56">
+            <TransformGroup name="2Shelf01_clearAreaHeight01" translation="2.026 0 0" nodeId="57"/>
+            <TransformGroup name="2Shelf01_clearAreaWidth01" translation="0 0 0.784" nodeId="58"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_collisions" nodeId="59">
+          <Shape name="2Shelf01_col1" shapeId="1" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="60" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01_col2" shapeId="2" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="61" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01_col5" shapeId="3" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="62" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_levelAreas" nodeId="63">
+          <TransformGroup name="2Shelf01_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="64">
+            <TransformGroup name="2Shelf01_levelAreaHeight01" translation="2.026 0 0" nodeId="65"/>
+            <TransformGroup name="2Shelf01_levelAreaWidth01" translation="0 0 0.784" nodeId="66"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_objectStorage" nodeId="67">
+          <Shape name="2Shelf01_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="68" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="69" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="2Shelf01_snap" nodeId="70">
+            <TransformGroup name="2Shelf01_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="71"/>
+            <TransformGroup name="2Shelf01_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="72"/>
+            <TransformGroup name="2Shelf01_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="73"/>
+            <TransformGroup name="2Shelf01_snap_sideLeft" translation="1.008 0 0" nodeId="74"/>
+            <TransformGroup name="2Shelf01_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="75"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="76">
+            <TransformGroup name="2Shelf01_spawnAreaEnd01" translation="1.8 0 1" nodeId="77"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01_storageAreas" nodeId="78">
+            <TransformGroup name="2Shelf01_area01" translation="-0.98 0.0889136 -0.355" nodeId="79">
+              <TransformGroup name="2Shelf01_area01_end" translation="1.96 0 0.71" nodeId="80"/>
+              <TransformGroup name="2Shelf01_area01_height" translation="0 0.451645 0" nodeId="81"/>
+              <TransformGroup name="2Shelf01_area01_start" nodeId="82"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf01_area02" translation="-0.98 0.588913 -0.355" nodeId="83">
+              <TransformGroup name="2Shelf01_area02_end" translation="1.96 0 0.71" nodeId="84"/>
+              <TransformGroup name="2Shelf01_area02_height" translation="0 1.45165 0" nodeId="85"/>
+              <TransformGroup name="2Shelf01_area02_start" nodeId="86"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf01_area03" translation="-0.98 2.08891 -0.355" nodeId="87">
+              <TransformGroup name="2Shelf01_area03_end" translation="1.96 0 0.71" nodeId="88"/>
+              <TransformGroup name="2Shelf01_area03_height" translation="0 0.451645 0" nodeId="89"/>
+              <TransformGroup name="2Shelf01_area03_start" nodeId="90"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_testAreas" nodeId="91">
+          <TransformGroup name="2Shelf01_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="92">
+            <TransformGroup name="2Shelf01_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="93"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_tipOcclusionUpdateAreas" nodeId="94">
+          <TransformGroup name="2Shelf01_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="95">
+            <TransformGroup name="2Shelf01_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="96"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01_visuals" nodeId="97">
+          <Shape name="2Shelf01_vis" shapeId="5" clipDistance="100" nodeId="98" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="764" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="2Shelf01Corner" nodeId="99">
+        <TransformGroup name="2Shelf01Corner_clearAreas" nodeId="100">
+          <TransformGroup name="2Shelf01Corner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="101">
+            <TransformGroup name="2Shelf01Corner_clearAreaHeight01" translation="2.016 0 0" nodeId="102"/>
+            <TransformGroup name="2Shelf01Corner_clearAreaWidth01" translation="0 0 0.784" nodeId="103"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="104">
+            <TransformGroup name="2Shelf01Corner_clearAreaHeight02" translation="0.785 0 0" nodeId="105"/>
+            <TransformGroup name="2Shelf01Corner_clearAreaWidth02" translation="0 0 2.035" nodeId="106"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_collisions" nodeId="107">
+          <Shape name="2Shelf01Corner_col1" shapeId="7" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="108" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01Corner_col2" shapeId="8" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="109" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01Corner_col5" shapeId="9" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="110" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_levelAreas" nodeId="111">
+          <TransformGroup name="2Shelf01Corner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="112">
+            <TransformGroup name="2Shelf01Corner_levelAreaHeight01" translation="2.016 0 0" nodeId="113"/>
+            <TransformGroup name="2Shelf01Corner_levelAreaWidth01" translation="0 0 0.784" nodeId="114"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="115">
+            <TransformGroup name="2Shelf01Corner_levelAreaHeight02" translation="0.785 0 0" nodeId="116"/>
+            <TransformGroup name="2Shelf01Corner_levelAreaWidth02" translation="0 0 2.035" nodeId="117"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_objectStorage" nodeId="118">
+          <Shape name="2Shelf01Corner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="119" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf01Corner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="120" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="2Shelf01Corner_snap" nodeId="121">
+            <TransformGroup name="2Shelf01Corner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="122"/>
+            <TransformGroup name="2Shelf01Corner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="123"/>
+            <TransformGroup name="2Shelf01Corner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="124"/>
+            <TransformGroup name="2Shelf01Corner_snap_sideLeft" translation="1.783 0 0" nodeId="125"/>
+            <TransformGroup name="2Shelf01Corner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="126"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="127">
+            <TransformGroup name="2Shelf01Corner_spawnAreaEnd01" translation="1.8 0 1" nodeId="128"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_storageAreas" nodeId="129">
+            <TransformGroup name="2Shelf01Corner_area01" translation="-0.98 0.089 -0.355" nodeId="130">
+              <TransformGroup name="2Shelf01Corner_area01_end" translation="1.96 0 0.71" nodeId="131"/>
+              <TransformGroup name="2Shelf01Corner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="132"/>
+              <TransformGroup name="2Shelf01Corner_area01_height" translation="0 0.452 0" nodeId="133"/>
+              <TransformGroup name="2Shelf01Corner_area01_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="134"/>
+              <TransformGroup name="2Shelf01Corner_area01_start" nodeId="135"/>
+              <TransformGroup name="2Shelf01Corner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="136"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf01Corner_area02" translation="-0.98 0.589 -0.355" nodeId="137">
+              <TransformGroup name="2Shelf01Corner_area02_end" translation="1.96 0 0.71" nodeId="138"/>
+              <TransformGroup name="2Shelf01Corner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="139"/>
+              <TransformGroup name="2Shelf01Corner_area02_height" translation="0 1.452 0" nodeId="140"/>
+              <TransformGroup name="2Shelf01Corner_area02_height2" translation="2.727 1.452 0" rotation="-0 -90 0" nodeId="141"/>
+              <TransformGroup name="2Shelf01Corner_area02_start" nodeId="142"/>
+              <TransformGroup name="2Shelf01Corner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="143"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf01Corner_area03" translation="-0.98 2.089 -0.355" nodeId="144">
+              <TransformGroup name="2Shelf01Corner_area03_end" translation="1.96 0 0.71" nodeId="145"/>
+              <TransformGroup name="2Shelf01Corner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="146"/>
+              <TransformGroup name="2Shelf01Corner_area03_height" translation="0 0.452 0" nodeId="147"/>
+              <TransformGroup name="2Shelf01Corner_area03_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="148"/>
+              <TransformGroup name="2Shelf01Corner_area03_start" nodeId="149"/>
+              <TransformGroup name="2Shelf01Corner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="150"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_testAreas" nodeId="151">
+          <TransformGroup name="2Shelf01Corner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="152">
+            <TransformGroup name="2Shelf01Corner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="153"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="154">
+            <TransformGroup name="2Shelf01Corner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="155"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_tipOcclusionUpdateAreas" nodeId="156">
+          <TransformGroup name="2Shelf01Corner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="157">
+            <TransformGroup name="2Shelf01Corner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="158"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf01Corner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="159">
+            <TransformGroup name="2Shelf01Corner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="160"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf01Corner_visuals" nodeId="161">
+          <Shape name="2Shelf01Corner_vis" shapeId="11" clipDistance="100" nodeId="162" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="777" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="2Shelf02" nodeId="163">
+        <TransformGroup name="2Shelf02_clearAreas" nodeId="164">
+          <TransformGroup name="2Shelf02_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="165">
+            <TransformGroup name="2Shelf02_clearAreaHeight01" translation="2.026 0 0" nodeId="166"/>
+            <TransformGroup name="2Shelf02_clearAreaWidth01" translation="0 0 0.784" nodeId="167"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_collisions" nodeId="168">
+          <Shape name="2Shelf02_col1" shapeId="1" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="169" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02_col4" shapeId="12" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="170" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02_col5" shapeId="13" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="171" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_levelAreas" nodeId="172">
+          <TransformGroup name="2Shelf02_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="173">
+            <TransformGroup name="2Shelf02_levelAreaHeight01" translation="2.026 0 0" nodeId="174"/>
+            <TransformGroup name="2Shelf02_levelAreaWidth01" translation="0 0 0.784" nodeId="175"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_objectStorage" nodeId="176">
+          <Shape name="2Shelf02_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="177" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="178" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="2Shelf02_snap" nodeId="179">
+            <TransformGroup name="2Shelf02_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="180"/>
+            <TransformGroup name="2Shelf02_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="181"/>
+            <TransformGroup name="2Shelf02_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="182"/>
+            <TransformGroup name="2Shelf02_snap_sideLeft" translation="1.008 0 0" nodeId="183"/>
+            <TransformGroup name="2Shelf02_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="184"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="185">
+            <TransformGroup name="2Shelf02_spawnAreaEnd01" translation="1.8 0 1" nodeId="186"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02_storageAreas" nodeId="187">
+            <TransformGroup name="2Shelf02_area01" translation="-0.98 0.0889136 -0.355" nodeId="188">
+              <TransformGroup name="2Shelf02_area01_end" translation="1.96 0 0.71" nodeId="189"/>
+              <TransformGroup name="2Shelf02_area01_height" translation="0 1.45164 0" nodeId="190"/>
+              <TransformGroup name="2Shelf02_area01_start" nodeId="191"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf02_area02" translation="-0.98 1.58891 -0.355" nodeId="192">
+              <TransformGroup name="2Shelf02_area02_end" translation="1.96 0 0.71" nodeId="193"/>
+              <TransformGroup name="2Shelf02_area02_height" translation="0 0.451645 0" nodeId="194"/>
+              <TransformGroup name="2Shelf02_area02_start" nodeId="195"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf02_area03" translation="-0.98 2.08891 -0.355" nodeId="196">
+              <TransformGroup name="2Shelf02_area03_end" translation="1.96 0 0.71" nodeId="197"/>
+              <TransformGroup name="2Shelf02_area03_height" translation="0 0.451645 0" nodeId="198"/>
+              <TransformGroup name="2Shelf02_area03_start" nodeId="199"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_testAreas" nodeId="200">
+          <TransformGroup name="2Shelf02_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="201">
+            <TransformGroup name="2Shelf02_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="202"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_tipOcclusionUpdateAreas" nodeId="203">
+          <TransformGroup name="2Shelf02_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="204">
+            <TransformGroup name="2Shelf02_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="205"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02_visuals" nodeId="206">
+          <Shape name="2Shelf02_vis" shapeId="14" clipDistance="100" nodeId="207" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="782" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="2Shelf02Corner" nodeId="208">
+        <TransformGroup name="2Shelf02Corner_clearAreas" nodeId="209">
+          <TransformGroup name="2Shelf02Corner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="210">
+            <TransformGroup name="2Shelf02Corner_clearAreaHeight01" translation="2.016 0 0" nodeId="211"/>
+            <TransformGroup name="2Shelf02Corner_clearAreaWidth01" translation="0 0 0.784" nodeId="212"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="213">
+            <TransformGroup name="2Shelf02Corner_clearAreaHeight02" translation="0.785 0 0" nodeId="214"/>
+            <TransformGroup name="2Shelf02Corner_clearAreaWidth02" translation="0 0 2.035" nodeId="215"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_collisions" nodeId="216">
+          <Shape name="2Shelf02Corner_col1" shapeId="15" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="217" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02Corner_col4" shapeId="16" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="218" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02Corner_col5" shapeId="17" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="219" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_levelAreas" nodeId="220">
+          <TransformGroup name="2Shelf02Corner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="221">
+            <TransformGroup name="2Shelf02Corner_levelAreaHeight01" translation="2.016 0 0" nodeId="222"/>
+            <TransformGroup name="2Shelf02Corner_levelAreaWidth01" translation="0 0 0.784" nodeId="223"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="224">
+            <TransformGroup name="2Shelf02Corner_levelAreaHeight02" translation="0.785 0 0" nodeId="225"/>
+            <TransformGroup name="2Shelf02Corner_levelAreaWidth02" translation="0 0 2.035" nodeId="226"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_objectStorage" nodeId="227">
+          <Shape name="2Shelf02Corner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="228" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="2Shelf02Corner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="229" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="2Shelf02Corner_snap" nodeId="230">
+            <TransformGroup name="2Shelf02Corner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="231"/>
+            <TransformGroup name="2Shelf02Corner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="232"/>
+            <TransformGroup name="2Shelf02Corner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="233"/>
+            <TransformGroup name="2Shelf02Corner_snap_sideLeft" translation="1.783 0 0" nodeId="234"/>
+            <TransformGroup name="2Shelf02Corner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="235"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="236">
+            <TransformGroup name="2Shelf02Corner_spawnAreaEnd01" translation="1.8 0 1" nodeId="237"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_storageAreas" nodeId="238">
+            <TransformGroup name="2Shelf02Corner_area01" translation="-0.98 0.089 -0.355" nodeId="239">
+              <TransformGroup name="2Shelf02Corner_area01_end" translation="1.96 0 0.71" nodeId="240"/>
+              <TransformGroup name="2Shelf02Corner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="241"/>
+              <TransformGroup name="2Shelf02Corner_area01_height" translation="0 1.452 0" nodeId="242"/>
+              <TransformGroup name="2Shelf02Corner_area01_height2" translation="2.727 1.452 0" rotation="-0 -90 0" nodeId="243"/>
+              <TransformGroup name="2Shelf02Corner_area01_start" nodeId="244"/>
+              <TransformGroup name="2Shelf02Corner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="245"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf02Corner_area02" translation="-0.98 1.589 -0.355" nodeId="246">
+              <TransformGroup name="2Shelf02Corner_area02_end" translation="1.96 0 0.71" nodeId="247"/>
+              <TransformGroup name="2Shelf02Corner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="248"/>
+              <TransformGroup name="2Shelf02Corner_area02_height" translation="0 0.452 0" nodeId="249"/>
+              <TransformGroup name="2Shelf02Corner_area02_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="250"/>
+              <TransformGroup name="2Shelf02Corner_area02_start" nodeId="251"/>
+              <TransformGroup name="2Shelf02Corner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="252"/>
+            </TransformGroup>
+            <TransformGroup name="2Shelf02Corner_area03" translation="-0.98 2.089 -0.355" nodeId="253">
+              <TransformGroup name="2Shelf02Corner_area03_end" translation="1.96 0 0.71" nodeId="254"/>
+              <TransformGroup name="2Shelf02Corner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="255"/>
+              <TransformGroup name="2Shelf02Corner_area03_height" translation="0 0.452 0" nodeId="256"/>
+              <TransformGroup name="2Shelf02Corner_area03_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="257"/>
+              <TransformGroup name="2Shelf02Corner_area03_start" nodeId="258"/>
+              <TransformGroup name="2Shelf02Corner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="259"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_testAreas" nodeId="260">
+          <TransformGroup name="2Shelf02Corner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="261">
+            <TransformGroup name="2Shelf02Corner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="262"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="263">
+            <TransformGroup name="2Shelf02Corner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="264"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_tipOcclusionUpdateAreas" nodeId="265">
+          <TransformGroup name="2Shelf02Corner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="266">
+            <TransformGroup name="2Shelf02Corner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="267"/>
+          </TransformGroup>
+          <TransformGroup name="2Shelf02Corner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="268">
+            <TransformGroup name="2Shelf02Corner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="269"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="2Shelf02Corner_visuals" nodeId="270">
+          <Shape name="2Shelf02Corner_vis" shapeId="18" clipDistance="100" nodeId="271" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="787" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="3Shelf" nodeId="272">
+        <TransformGroup name="3Shelf_clearAreas" nodeId="273">
+          <TransformGroup name="3Shelf_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="274">
+            <TransformGroup name="3Shelf_clearAreaHeight01" translation="2.026 0 0" nodeId="275"/>
+            <TransformGroup name="3Shelf_clearAreaWidth01" translation="0 0 0.784" nodeId="276"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_collisions" nodeId="277">
+          <Shape name="3Shelf_col1" shapeId="1" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="278" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3Shelf_col3" shapeId="19" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="279" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3Shelf_col5" shapeId="3" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="280" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_levelAreas" nodeId="281">
+          <TransformGroup name="3Shelf_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="282">
+            <TransformGroup name="3Shelf_levelAreaHeight01" translation="2.026 0 0" nodeId="283"/>
+            <TransformGroup name="3Shelf_levelAreaWidth01" translation="0 0 0.784" nodeId="284"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_objectStorage" nodeId="285">
+          <Shape name="3Shelf_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="286" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3Shelf_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="287" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="3Shelf_snap" nodeId="288">
+            <TransformGroup name="3Shelf_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="289"/>
+            <TransformGroup name="3Shelf_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="290"/>
+            <TransformGroup name="3Shelf_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="291"/>
+            <TransformGroup name="3Shelf_snap_sideLeft" translation="1.008 0 0" nodeId="292"/>
+            <TransformGroup name="3Shelf_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="293"/>
+          </TransformGroup>
+          <TransformGroup name="3Shelf_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="294">
+            <TransformGroup name="3Shelf_spawnAreaEnd01" translation="1.8 0 1" nodeId="295"/>
+          </TransformGroup>
+          <TransformGroup name="3Shelf_storageAreas" nodeId="296">
+            <TransformGroup name="3Shelf_area01" translation="-0.98 0.0889136 -0.355" nodeId="297">
+              <TransformGroup name="3Shelf_area01_end" translation="1.96 0 0.71" nodeId="298"/>
+              <TransformGroup name="3Shelf_area01_height" translation="0 0.951645 0" nodeId="299"/>
+              <TransformGroup name="3Shelf_area01_start" nodeId="300"/>
+            </TransformGroup>
+            <TransformGroup name="3Shelf_area02" translation="-0.98 1.08891 -0.355" nodeId="301">
+              <TransformGroup name="3Shelf_area02_end" translation="1.96 0 0.71" nodeId="302"/>
+              <TransformGroup name="3Shelf_area02_height" translation="0 0.951645 0" nodeId="303"/>
+              <TransformGroup name="3Shelf_area02_start" nodeId="304"/>
+            </TransformGroup>
+            <TransformGroup name="3Shelf_area03" translation="-0.98 2.08891 -0.355" nodeId="305">
+              <TransformGroup name="3Shelf_area03_end" translation="1.96 0 0.71" nodeId="306"/>
+              <TransformGroup name="3Shelf_area03_height" translation="0 0.451645 0" nodeId="307"/>
+              <TransformGroup name="3Shelf_area03_start" nodeId="308"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_testAreas" nodeId="309">
+          <TransformGroup name="3Shelf_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="310">
+            <TransformGroup name="3Shelf_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="311"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_tipOcclusionUpdateAreas" nodeId="312">
+          <TransformGroup name="3Shelf_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="313">
+            <TransformGroup name="3Shelf_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="314"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3Shelf_visuals" nodeId="315">
+          <Shape name="3Shelf_vis" shapeId="20" clipDistance="100" nodeId="316" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="792" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="3ShelfCorner" nodeId="317">
+        <TransformGroup name="3ShelfCorner_clearAreas" nodeId="318">
+          <TransformGroup name="3ShelfCorner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="319">
+            <TransformGroup name="3ShelfCorner_clearAreaHeight01" translation="2.016 0 0" nodeId="320"/>
+            <TransformGroup name="3ShelfCorner_clearAreaWidth01" translation="0 0 0.784" nodeId="321"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="322">
+            <TransformGroup name="3ShelfCorner_clearAreaHeight02" translation="0.785 0 0" nodeId="323"/>
+            <TransformGroup name="3ShelfCorner_clearAreaWidth02" translation="0 0 2.035" nodeId="324"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_collisions" nodeId="325">
+          <Shape name="3ShelfCorner_col1" shapeId="21" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="326" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3ShelfCorner_col3" shapeId="22" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="327" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3ShelfCorner_col5" shapeId="23" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="328" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_levelAreas" nodeId="329">
+          <TransformGroup name="3ShelfCorner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="330">
+            <TransformGroup name="3ShelfCorner_levelAreaHeight01" translation="2.016 0 0" nodeId="331"/>
+            <TransformGroup name="3ShelfCorner_levelAreaWidth01" translation="0 0 0.784" nodeId="332"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="333">
+            <TransformGroup name="3ShelfCorner_levelAreaHeight02" translation="0.785 0 0" nodeId="334"/>
+            <TransformGroup name="3ShelfCorner_levelAreaWidth02" translation="0 0 2.035" nodeId="335"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_objectStorage" nodeId="336">
+          <Shape name="3ShelfCorner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="337" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="3ShelfCorner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="338" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="3ShelfCorner_snap" nodeId="339">
+            <TransformGroup name="3ShelfCorner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="340"/>
+            <TransformGroup name="3ShelfCorner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="341"/>
+            <TransformGroup name="3ShelfCorner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="342"/>
+            <TransformGroup name="3ShelfCorner_snap_sideLeft" translation="1.783 0 0" nodeId="343"/>
+            <TransformGroup name="3ShelfCorner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="344"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="345">
+            <TransformGroup name="3ShelfCorner_spawnAreaEnd01" translation="1.8 0 1" nodeId="346"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_storageAreas" nodeId="347">
+            <TransformGroup name="3ShelfCorner_area01" translation="-0.98 0.089 -0.355" nodeId="348">
+              <TransformGroup name="3ShelfCorner_area01_end" translation="1.96 0 0.71" nodeId="349"/>
+              <TransformGroup name="3ShelfCorner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="350"/>
+              <TransformGroup name="3ShelfCorner_area01_height" translation="0 0.952 0" nodeId="351"/>
+              <TransformGroup name="3ShelfCorner_area01_height2" translation="2.727 0.952 0" rotation="-0 -90 0" nodeId="352"/>
+              <TransformGroup name="3ShelfCorner_area01_start" nodeId="353"/>
+              <TransformGroup name="3ShelfCorner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="354"/>
+            </TransformGroup>
+            <TransformGroup name="3ShelfCorner_area02" translation="-0.98 1.089 -0.355" nodeId="355">
+              <TransformGroup name="3ShelfCorner_area02_end" translation="1.96 0 0.71" nodeId="356"/>
+              <TransformGroup name="3ShelfCorner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="357"/>
+              <TransformGroup name="3ShelfCorner_area02_height" translation="0 0.952 0" nodeId="358"/>
+              <TransformGroup name="3ShelfCorner_area02_height2" translation="2.727 0.952 0" rotation="-0 -90 0" nodeId="359"/>
+              <TransformGroup name="3ShelfCorner_area02_start" nodeId="360"/>
+              <TransformGroup name="3ShelfCorner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="361"/>
+            </TransformGroup>
+            <TransformGroup name="3ShelfCorner_area03" translation="-0.98 2.089 -0.355" nodeId="362">
+              <TransformGroup name="3ShelfCorner_area03_end" translation="1.96 0 0.71" nodeId="363"/>
+              <TransformGroup name="3ShelfCorner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="364"/>
+              <TransformGroup name="3ShelfCorner_area03_height" translation="0 0.452 0" nodeId="365"/>
+              <TransformGroup name="3ShelfCorner_area03_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="366"/>
+              <TransformGroup name="3ShelfCorner_area03_start" nodeId="367"/>
+              <TransformGroup name="3ShelfCorner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="368"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_testAreas" nodeId="369">
+          <TransformGroup name="3ShelfCorner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="370">
+            <TransformGroup name="3ShelfCorner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="371"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="372">
+            <TransformGroup name="3ShelfCorner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="373"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_tipOcclusionUpdateAreas" nodeId="374">
+          <TransformGroup name="3ShelfCorner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="375">
+            <TransformGroup name="3ShelfCorner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="376"/>
+          </TransformGroup>
+          <TransformGroup name="3ShelfCorner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="377">
+            <TransformGroup name="3ShelfCorner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="378"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="3ShelfCorner_visuals" nodeId="379">
+          <Shape name="3ShelfCorner_vis" shapeId="24" clipDistance="100" nodeId="380" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="797" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="4Shelf01" nodeId="381">
+        <TransformGroup name="4Shelf01_clearAreas" nodeId="382">
+          <TransformGroup name="4Shelf01_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="383">
+            <TransformGroup name="4Shelf01_clearAreaHeight01" translation="2.026 0 0" nodeId="384"/>
+            <TransformGroup name="4Shelf01_clearAreaWidth01" translation="0 0 0.784" nodeId="385"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_collisions" nodeId="386">
+          <Shape name="4Shelf01_col1" shapeId="1" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="387" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01_col2" shapeId="2" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="388" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01_col3" shapeId="19" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="389" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01_col5" shapeId="3" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="390" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_levelAreas" nodeId="391">
+          <TransformGroup name="4Shelf01_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="392">
+            <TransformGroup name="4Shelf01_levelAreaHeight01" translation="2.026 0 0" nodeId="393"/>
+            <TransformGroup name="4Shelf01_levelAreaWidth01" translation="0 0 0.784" nodeId="394"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_objectStorage" nodeId="395">
+          <Shape name="4Shelf01_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="396" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="397" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="4Shelf01_snap" nodeId="398">
+            <TransformGroup name="4Shelf01_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="399"/>
+            <TransformGroup name="4Shelf01_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="400"/>
+            <TransformGroup name="4Shelf01_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="401"/>
+            <TransformGroup name="4Shelf01_snap_sideLeft" translation="1.008 0 0" nodeId="402"/>
+            <TransformGroup name="4Shelf01_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="403"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="404">
+            <TransformGroup name="4Shelf01_spawnAreaEnd01" translation="1.8 0 1" nodeId="405"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01_storageAreas" nodeId="406">
+            <TransformGroup name="4Shelf01_area01" translation="-0.98 0.0889136 -0.355" nodeId="407">
+              <TransformGroup name="4Shelf01_area01_end" translation="1.96 0 0.71" nodeId="408"/>
+              <TransformGroup name="4Shelf01_area01_height" translation="0 0.451645 0" nodeId="409"/>
+              <TransformGroup name="4Shelf01_area01_start" nodeId="410"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01_area02" translation="-0.98 0.588913 -0.355" nodeId="411">
+              <TransformGroup name="4Shelf01_area02_end" translation="1.96 0 0.71" nodeId="412"/>
+              <TransformGroup name="4Shelf01_area02_height" translation="0 0.451645 0" nodeId="413"/>
+              <TransformGroup name="4Shelf01_area02_start" nodeId="414"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01_area03" translation="-0.98 1.08891 -0.355" nodeId="415">
+              <TransformGroup name="4Shelf01_area03_end" translation="1.96 0 0.71" nodeId="416"/>
+              <TransformGroup name="4Shelf01_area03_height" translation="0 0.951645 0" nodeId="417"/>
+              <TransformGroup name="4Shelf01_area03_start" nodeId="418"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01_area04" translation="-0.98 2.08891 -0.355" nodeId="419">
+              <TransformGroup name="4Shelf01_area04_end" translation="1.96 0 0.71" nodeId="420"/>
+              <TransformGroup name="4Shelf01_area04_height" translation="0 0.451645 0" nodeId="421"/>
+              <TransformGroup name="4Shelf01_area04_start" nodeId="422"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_testAreas" nodeId="423">
+          <TransformGroup name="4Shelf01_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="424">
+            <TransformGroup name="4Shelf01_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="425"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_tipOcclusionUpdateAreas" nodeId="426">
+          <TransformGroup name="4Shelf01_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="427">
+            <TransformGroup name="4Shelf01_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="428"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01_visuals" nodeId="429">
+          <Shape name="4Shelf01_vis" shapeId="25" clipDistance="100" nodeId="430" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="802" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="4Shelf01Corner" nodeId="431">
+        <TransformGroup name="4Shelf01Corner_clearAreas" nodeId="432">
+          <TransformGroup name="4Shelf01Corner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="433">
+            <TransformGroup name="4Shelf01Corner_clearAreaHeight01" translation="2.016 0 0" nodeId="434"/>
+            <TransformGroup name="4Shelf01Corner_clearAreaWidth01" translation="0 0 0.784" nodeId="435"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="436">
+            <TransformGroup name="4Shelf01Corner_clearAreaHeight02" translation="0.785 0 0" nodeId="437"/>
+            <TransformGroup name="4Shelf01Corner_clearAreaWidth02" translation="0 0 2.035" nodeId="438"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_collisions" nodeId="439">
+          <Shape name="4Shelf01Corner_col1" shapeId="21" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="440" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01Corner_col2" shapeId="26" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="441" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01Corner_col3" shapeId="22" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="442" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01Corner_col5" shapeId="23" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="443" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_levelAreas" nodeId="444">
+          <TransformGroup name="4Shelf01Corner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="445">
+            <TransformGroup name="4Shelf01Corner_levelAreaHeight01" translation="2.016 0 0" nodeId="446"/>
+            <TransformGroup name="4Shelf01Corner_levelAreaWidth01" translation="0 0 0.784" nodeId="447"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="448">
+            <TransformGroup name="4Shelf01Corner_levelAreaHeight02" translation="0.785 0 0" nodeId="449"/>
+            <TransformGroup name="4Shelf01Corner_levelAreaWidth02" translation="0 0 2.035" nodeId="450"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_objectStorage" nodeId="451">
+          <Shape name="4Shelf01Corner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="452" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf01Corner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="453" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="4Shelf01Corner_snap" nodeId="454">
+            <TransformGroup name="4Shelf01Corner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="455"/>
+            <TransformGroup name="4Shelf01Corner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="456"/>
+            <TransformGroup name="4Shelf01Corner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="457"/>
+            <TransformGroup name="4Shelf01Corner_snap_sideLeft" translation="1.783 0 0" nodeId="458"/>
+            <TransformGroup name="4Shelf01Corner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="459"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="460">
+            <TransformGroup name="4Shelf01Corner_spawnAreaEnd01" translation="1.8 0 1" nodeId="461"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_storageAreas" nodeId="462">
+            <TransformGroup name="4Shelf01Corner_area01" translation="-0.98 0.089 -0.355" nodeId="463">
+              <TransformGroup name="4Shelf01Corner_area01_end" translation="1.96 0 0.709999" nodeId="464"/>
+              <TransformGroup name="4Shelf01Corner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="465"/>
+              <TransformGroup name="4Shelf01Corner_area01_height" translation="0 0.452 0" nodeId="466"/>
+              <TransformGroup name="4Shelf01Corner_area01_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="467"/>
+              <TransformGroup name="4Shelf01Corner_area01_start" nodeId="468"/>
+              <TransformGroup name="4Shelf01Corner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="469"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01Corner_area02" translation="-0.98 0.589 -0.355" nodeId="470">
+              <TransformGroup name="4Shelf01Corner_area02_end" translation="1.96 0 0.709999" nodeId="471"/>
+              <TransformGroup name="4Shelf01Corner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="472"/>
+              <TransformGroup name="4Shelf01Corner_area02_height" translation="0 0.452 0" nodeId="473"/>
+              <TransformGroup name="4Shelf01Corner_area02_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="474"/>
+              <TransformGroup name="4Shelf01Corner_area02_start" nodeId="475"/>
+              <TransformGroup name="4Shelf01Corner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="476"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01Corner_area03" translation="-0.98 1.089 -0.355" nodeId="477">
+              <TransformGroup name="4Shelf01Corner_area03_end" translation="1.96 0 0.709999" nodeId="478"/>
+              <TransformGroup name="4Shelf01Corner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="479"/>
+              <TransformGroup name="4Shelf01Corner_area03_height" translation="0 0.952 0" nodeId="480"/>
+              <TransformGroup name="4Shelf01Corner_area03_height2" translation="2.727 0.952 0" rotation="-0 -90 0" nodeId="481"/>
+              <TransformGroup name="4Shelf01Corner_area03_start" nodeId="482"/>
+              <TransformGroup name="4Shelf01Corner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="483"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf01Corner_area04" translation="-0.98 2.089 -0.355" nodeId="484">
+              <TransformGroup name="4Shelf01Corner_area04_end" translation="1.96 0 0.709999" nodeId="485"/>
+              <TransformGroup name="4Shelf01Corner_area04_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="486"/>
+              <TransformGroup name="4Shelf01Corner_area04_height" translation="0 0.452 0" nodeId="487"/>
+              <TransformGroup name="4Shelf01Corner_area04_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="488"/>
+              <TransformGroup name="4Shelf01Corner_area04_start" nodeId="489"/>
+              <TransformGroup name="4Shelf01Corner_area04_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="490"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_testAreas" nodeId="491">
+          <TransformGroup name="4Shelf01Corner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="492">
+            <TransformGroup name="4Shelf01Corner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="493"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="494">
+            <TransformGroup name="4Shelf01Corner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="495"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_tipOcclusionUpdateAreas" nodeId="496">
+          <TransformGroup name="4Shelf01Corner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="497">
+            <TransformGroup name="4Shelf01Corner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="498"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf01Corner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="499">
+            <TransformGroup name="4Shelf01Corner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="500"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf01Corner_visuals" nodeId="501">
+          <Shape name="4Shelf01Corner_vis" shapeId="27" clipDistance="100" nodeId="502" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="807" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="4Shelf02" nodeId="503">
+        <TransformGroup name="4Shelf02_clearAreas" nodeId="504">
+          <TransformGroup name="4Shelf02_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="505">
+            <TransformGroup name="4Shelf02_clearAreaHeight01" translation="2.026 0 0" nodeId="506"/>
+            <TransformGroup name="4Shelf02_clearAreaWidth01" translation="0 0 0.784" nodeId="507"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_collisions" nodeId="508">
+          <Shape name="4Shelf02_col1" shapeId="1" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="509" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02_col3" shapeId="19" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="510" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02_col4" shapeId="28" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="511" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02_col5" shapeId="3" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="512" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_levelAreas" nodeId="513">
+          <TransformGroup name="4Shelf02_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="514">
+            <TransformGroup name="4Shelf02_levelAreaHeight01" translation="2.026 0 0" nodeId="515"/>
+            <TransformGroup name="4Shelf02_levelAreaWidth01" translation="0 0 0.784" nodeId="516"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_objectStorage" nodeId="517">
+          <Shape name="4Shelf02_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="518" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="519" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="4Shelf02_snap" nodeId="520">
+            <TransformGroup name="4Shelf02_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="521"/>
+            <TransformGroup name="4Shelf02_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="522"/>
+            <TransformGroup name="4Shelf02_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="523"/>
+            <TransformGroup name="4Shelf02_snap_sideLeft" translation="1.008 0 0" nodeId="524"/>
+            <TransformGroup name="4Shelf02_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="525"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="526">
+            <TransformGroup name="4Shelf02_spawnAreaEnd01" translation="1.8 0 1" nodeId="527"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02_storageAreas" nodeId="528">
+            <TransformGroup name="4Shelf02_area01" translation="-0.98 0.0889136 -0.355" nodeId="529">
+              <TransformGroup name="4Shelf02_area01_end" translation="1.96 0 0.71" nodeId="530"/>
+              <TransformGroup name="4Shelf02_area01_height" translation="0 0.951645 0" nodeId="531"/>
+              <TransformGroup name="4Shelf02_area01_start" nodeId="532"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02_area02" translation="-0.98 1.08891 -0.355" nodeId="533">
+              <TransformGroup name="4Shelf02_area02_end" translation="1.96 0 0.71" nodeId="534"/>
+              <TransformGroup name="4Shelf02_area02_height" translation="0 0.451645 0" nodeId="535"/>
+              <TransformGroup name="4Shelf02_area02_start" nodeId="536"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02_area03" translation="-0.98 1.58891 -0.355" nodeId="537">
+              <TransformGroup name="4Shelf02_area03_end" translation="1.96 0 0.71" nodeId="538"/>
+              <TransformGroup name="4Shelf02_area03_height" translation="0 0.451645 0" nodeId="539"/>
+              <TransformGroup name="4Shelf02_area03_start" nodeId="540"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02_area04" translation="-0.98 2.08891 -0.355" nodeId="541">
+              <TransformGroup name="4Shelf02_area04_end" translation="1.96 0 0.71" nodeId="542"/>
+              <TransformGroup name="4Shelf02_area04_height" translation="0 0.451645 0" nodeId="543"/>
+              <TransformGroup name="4Shelf02_area04_start" nodeId="544"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_testAreas" nodeId="545">
+          <TransformGroup name="4Shelf02_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="546">
+            <TransformGroup name="4Shelf02_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="547"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_tipOcclusionUpdateAreas" nodeId="548">
+          <TransformGroup name="4Shelf02_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="549">
+            <TransformGroup name="4Shelf02_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="550"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02_visuals" nodeId="551">
+          <Shape name="4Shelf02_vis" shapeId="29" clipDistance="100" nodeId="552" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="812" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="4Shelf02Corner" nodeId="553">
+        <TransformGroup name="4Shelf02Corner_clearAreas" nodeId="554">
+          <TransformGroup name="4Shelf02Corner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="555">
+            <TransformGroup name="4Shelf02Corner_clearAreaHeight01" translation="2.016 0 0" nodeId="556"/>
+            <TransformGroup name="4Shelf02Corner_clearAreaWidth01" translation="0 0 0.784" nodeId="557"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="558">
+            <TransformGroup name="4Shelf02Corner_clearAreaHeight02" translation="0.785 0 0" nodeId="559"/>
+            <TransformGroup name="4Shelf02Corner_clearAreaWidth02" translation="0 0 2.035" nodeId="560"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_collisions" nodeId="561">
+          <Shape name="4Shelf02Corner_col1" shapeId="30" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="562" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02Corner_col3" shapeId="31" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="563" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02Corner_col4" shapeId="32" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="564" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02Corner_col5" shapeId="33" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="565" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_levelAreas" nodeId="566">
+          <TransformGroup name="4Shelf02Corner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="567">
+            <TransformGroup name="4Shelf02Corner_levelAreaHeight01" translation="2.016 0 0" nodeId="568"/>
+            <TransformGroup name="4Shelf02Corner_levelAreaWidth01" translation="0 0 0.784" nodeId="569"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="570">
+            <TransformGroup name="4Shelf02Corner_levelAreaHeight02" translation="0.785 0 0" nodeId="571"/>
+            <TransformGroup name="4Shelf02Corner_levelAreaWidth02" translation="0 0 2.035" nodeId="572"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_objectStorage" nodeId="573">
+          <Shape name="4Shelf02Corner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="574" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="4Shelf02Corner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="575" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="4Shelf02Corner_snap" nodeId="576">
+            <TransformGroup name="4Shelf02Corner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="577"/>
+            <TransformGroup name="4Shelf02Corner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="578"/>
+            <TransformGroup name="4Shelf02Corner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="579"/>
+            <TransformGroup name="4Shelf02Corner_snap_sideLeft" translation="1.783 0 0" nodeId="580"/>
+            <TransformGroup name="4Shelf02Corner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="581"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="582">
+            <TransformGroup name="4Shelf02Corner_spawnAreaEnd01" translation="1.8 0 1" nodeId="583"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_storageAreas" nodeId="584">
+            <TransformGroup name="4Shelf02Corner_area01" translation="-0.98 0.089 -0.355" nodeId="585">
+              <TransformGroup name="4Shelf02Corner_area01_end" translation="1.96 0 0.709999" nodeId="586"/>
+              <TransformGroup name="4Shelf02Corner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="587"/>
+              <TransformGroup name="4Shelf02Corner_area01_height" translation="0 0.952 0" nodeId="588"/>
+              <TransformGroup name="4Shelf02Corner_area01_height2" translation="2.727 0.952 0" rotation="-0 -90 0" nodeId="589"/>
+              <TransformGroup name="4Shelf02Corner_area01_start" nodeId="590"/>
+              <TransformGroup name="4Shelf02Corner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="591"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02Corner_area02" translation="-0.98 1.089 -0.355" nodeId="592">
+              <TransformGroup name="4Shelf02Corner_area02_end" translation="1.96 0 0.709999" nodeId="593"/>
+              <TransformGroup name="4Shelf02Corner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="594"/>
+              <TransformGroup name="4Shelf02Corner_area02_height" translation="0 0.452 0" nodeId="595"/>
+              <TransformGroup name="4Shelf02Corner_area02_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="596"/>
+              <TransformGroup name="4Shelf02Corner_area02_start" nodeId="597"/>
+              <TransformGroup name="4Shelf02Corner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="598"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02Corner_area03" translation="-0.98 1.589 -0.355" nodeId="599">
+              <TransformGroup name="4Shelf02Corner_area03_end" translation="1.96 0 0.709999" nodeId="600"/>
+              <TransformGroup name="4Shelf02Corner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="601"/>
+              <TransformGroup name="4Shelf02Corner_area03_height" translation="0 0.452 0" nodeId="602"/>
+              <TransformGroup name="4Shelf02Corner_area03_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="603"/>
+              <TransformGroup name="4Shelf02Corner_area03_start" nodeId="604"/>
+              <TransformGroup name="4Shelf02Corner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="605"/>
+            </TransformGroup>
+            <TransformGroup name="4Shelf02Corner_area04" translation="-0.98 2.089 -0.355" nodeId="606">
+              <TransformGroup name="4Shelf02Corner_area04_end" translation="1.96 0 0.709999" nodeId="607"/>
+              <TransformGroup name="4Shelf02Corner_area04_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="608"/>
+              <TransformGroup name="4Shelf02Corner_area04_height" translation="0 0.452 0" nodeId="609"/>
+              <TransformGroup name="4Shelf02Corner_area04_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="610"/>
+              <TransformGroup name="4Shelf02Corner_area04_start" nodeId="611"/>
+              <TransformGroup name="4Shelf02Corner_area04_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="612"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_testAreas" nodeId="613">
+          <TransformGroup name="4Shelf02Corner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="614">
+            <TransformGroup name="4Shelf02Corner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="615"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="616">
+            <TransformGroup name="4Shelf02Corner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="617"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_tipOcclusionUpdateAreas" nodeId="618">
+          <TransformGroup name="4Shelf02Corner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="619">
+            <TransformGroup name="4Shelf02Corner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="620"/>
+          </TransformGroup>
+          <TransformGroup name="4Shelf02Corner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="621">
+            <TransformGroup name="4Shelf02Corner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="622"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="4Shelf02Corner_visuals" nodeId="623">
+          <Shape name="4Shelf02Corner_vis" shapeId="34" clipDistance="100" nodeId="624" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="817" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="5Shelf" nodeId="625">
+        <TransformGroup name="5Shelf_clearAreas" nodeId="626">
+          <TransformGroup name="5Shelf_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="627">
+            <TransformGroup name="5Shelf_clearAreaHeight01" translation="2.026 0 0" nodeId="628"/>
+            <TransformGroup name="5Shelf_clearAreaWidth01" translation="0 0 0.784" nodeId="629"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_collisions" nodeId="630">
+          <Shape name="5Shelf_col1" shapeId="35" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="631" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5Shelf_col2" shapeId="36" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="632" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5Shelf_col3" shapeId="37" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="633" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5Shelf_col4" shapeId="38" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="634" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5Shelf_col5" shapeId="39" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="635" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_levelAreas" nodeId="636">
+          <TransformGroup name="5Shelf_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="637">
+            <TransformGroup name="5Shelf_levelAreaHeight01" translation="2.026 0 0" nodeId="638"/>
+            <TransformGroup name="5Shelf_levelAreaWidth01" translation="0 0 0.784" nodeId="639"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_objectStorage" nodeId="640">
+          <Shape name="5Shelf_infoTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="641" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5Shelf_playerTrigger" shapeId="4" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="642" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="5Shelf_snap" nodeId="643">
+            <TransformGroup name="5Shelf_snap_rearCenter" translation="0 0 -0.391" rotation="-0 90 0" nodeId="644"/>
+            <TransformGroup name="5Shelf_snap_rearLeft" translation="0.625 0 -0.391" rotation="-0 90 0" nodeId="645"/>
+            <TransformGroup name="5Shelf_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="646"/>
+            <TransformGroup name="5Shelf_snap_sideLeft" translation="1.008 0 0" nodeId="647"/>
+            <TransformGroup name="5Shelf_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="648"/>
+          </TransformGroup>
+          <TransformGroup name="5Shelf_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="649">
+            <TransformGroup name="5Shelf_spawnAreaEnd01" translation="1.8 0 1" nodeId="650"/>
+          </TransformGroup>
+          <TransformGroup name="5Shelf_storageAreas" nodeId="651">
+            <TransformGroup name="5Shelf_area01" translation="-0.98 0.0889136 -0.355" nodeId="652">
+              <TransformGroup name="5Shelf_area01_end" translation="1.96 0 0.71" nodeId="653"/>
+              <TransformGroup name="5Shelf_area01_height" translation="0 0.451645 0" nodeId="654"/>
+              <TransformGroup name="5Shelf_area01_start" nodeId="655"/>
+            </TransformGroup>
+            <TransformGroup name="5Shelf_area02" translation="-0.98 0.588913 -0.355" nodeId="656">
+              <TransformGroup name="5Shelf_area02_end" translation="1.96 0 0.71" nodeId="657"/>
+              <TransformGroup name="5Shelf_area02_height" translation="0 0.451645 0" nodeId="658"/>
+              <TransformGroup name="5Shelf_area02_start" nodeId="659"/>
+            </TransformGroup>
+            <TransformGroup name="5Shelf_area03" translation="-0.98 1.08891 -0.355" nodeId="660">
+              <TransformGroup name="5Shelf_area03_end" translation="1.96 0 0.71" nodeId="661"/>
+              <TransformGroup name="5Shelf_area03_height" translation="0 0.451645 0" nodeId="662"/>
+              <TransformGroup name="5Shelf_area03_start" nodeId="663"/>
+            </TransformGroup>
+            <TransformGroup name="5Shelf_area04" translation="-0.98 1.58891 -0.355" nodeId="664">
+              <TransformGroup name="5Shelf_area04_end" translation="1.96 0 0.71" nodeId="665"/>
+              <TransformGroup name="5Shelf_area04_height" translation="0 0.451645 0" nodeId="666"/>
+              <TransformGroup name="5Shelf_area04_start" nodeId="667"/>
+            </TransformGroup>
+            <TransformGroup name="5Shelf_area05" translation="-0.98 2.08891 -0.355" nodeId="668">
+              <TransformGroup name="5Shelf_area05_end" translation="1.96 0 0.71" nodeId="669"/>
+              <TransformGroup name="5Shelf_area05_height" translation="0 0.451645 0" nodeId="670"/>
+              <TransformGroup name="5Shelf_area05_start" nodeId="671"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_testAreas" nodeId="672">
+          <TransformGroup name="5Shelf_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="673">
+            <TransformGroup name="5Shelf_testAreaEnd01" translation="1.986 2.055 0.744" nodeId="674"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_tipOcclusionUpdateAreas" nodeId="675">
+          <TransformGroup name="5Shelf_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="676">
+            <TransformGroup name="5Shelf_tipOcclusionUpdateAreaEnd01" translation="2.026 0 0.784" nodeId="677"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5Shelf_visuals" nodeId="678">
+          <Shape name="5Shelf_vis" shapeId="40" clipDistance="100" nodeId="679" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="822" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="5ShelfCorner" nodeId="680">
+        <TransformGroup name="5ShelfCorner_clearAreas" nodeId="681">
+          <TransformGroup name="5ShelfCorner_clearAreaStart01" translation="-1.013 0 -0.396" nodeId="682">
+            <TransformGroup name="5ShelfCorner_clearAreaHeight01" translation="2.016 0 0" nodeId="683"/>
+            <TransformGroup name="5ShelfCorner_clearAreaWidth01" translation="0 0 0.784" nodeId="684"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_clearAreaStart02" translation="1.003 0 -0.396" nodeId="685">
+            <TransformGroup name="5ShelfCorner_clearAreaHeight02" translation="0.785 0 0" nodeId="686"/>
+            <TransformGroup name="5ShelfCorner_clearAreaWidth02" translation="0 0 2.035" nodeId="687"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_collisions" nodeId="688">
+          <Shape name="5ShelfCorner_col1" shapeId="41" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="689" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5ShelfCorner_col2" shapeId="42" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="690" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5ShelfCorner_col3" shapeId="43" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="691" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5ShelfCorner_col4" shapeId="44" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="692" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5ShelfCorner_col5" shapeId="45" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="693" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_levelAreas" nodeId="694">
+          <TransformGroup name="5ShelfCorner_levelAreaStart01" translation="-1.013 0 -0.396" nodeId="695">
+            <TransformGroup name="5ShelfCorner_levelAreaHeight01" translation="2.016 0 0" nodeId="696"/>
+            <TransformGroup name="5ShelfCorner_levelAreaWidth01" translation="0 0 0.784" nodeId="697"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_levelAreaStart02" translation="1.003 0 -0.396" nodeId="698">
+            <TransformGroup name="5ShelfCorner_levelAreaHeight02" translation="0.785 0 0" nodeId="699"/>
+            <TransformGroup name="5ShelfCorner_levelAreaWidth02" translation="0 0 2.035" nodeId="700"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_objectStorage" nodeId="701">
+          <Shape name="5ShelfCorner_infoTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="702" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <Shape name="5ShelfCorner_playerTrigger" shapeId="10" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x110000" nodeId="703" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+          <TransformGroup name="5ShelfCorner_snap" nodeId="704">
+            <TransformGroup name="5ShelfCorner_snap_frontLeft" translation="1.387 0 1.634" rotation="-0 -90 0" nodeId="705"/>
+            <TransformGroup name="5ShelfCorner_snap_rearLeft" translation="1.387 0 -0.391" rotation="-0 90 0" nodeId="706"/>
+            <TransformGroup name="5ShelfCorner_snap_rearRight" translation="-0.625 0 -0.391" rotation="-0 90 0" nodeId="707"/>
+            <TransformGroup name="5ShelfCorner_snap_sideLeft" translation="1.783 0 0" nodeId="708"/>
+            <TransformGroup name="5ShelfCorner_snap_sideRight" translation="-1.008 0 0" rotation="-0 180 -0" nodeId="709"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_spawnAreaStart01" translation="-0.9 0 0.5" nodeId="710">
+            <TransformGroup name="5ShelfCorner_spawnAreaEnd01" translation="1.8 0 1" nodeId="711"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_storageAreas" nodeId="712">
+            <TransformGroup name="5ShelfCorner_area01" translation="-0.98 0.089 -0.355" nodeId="713">
+              <TransformGroup name="5ShelfCorner_area01_end" translation="1.96 0 0.709999" nodeId="714"/>
+              <TransformGroup name="5ShelfCorner_area01_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="715"/>
+              <TransformGroup name="5ShelfCorner_area01_height" translation="0 0.452 0" nodeId="716"/>
+              <TransformGroup name="5ShelfCorner_area01_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="717"/>
+              <TransformGroup name="5ShelfCorner_area01_start" nodeId="718"/>
+              <TransformGroup name="5ShelfCorner_area01_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="719"/>
+            </TransformGroup>
+            <TransformGroup name="5ShelfCorner_area02" translation="-0.98 0.589 -0.355" nodeId="720">
+              <TransformGroup name="5ShelfCorner_area02_end" translation="1.96 0 0.709999" nodeId="721"/>
+              <TransformGroup name="5ShelfCorner_area02_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="722"/>
+              <TransformGroup name="5ShelfCorner_area02_height" translation="0 0.452 0" nodeId="723"/>
+              <TransformGroup name="5ShelfCorner_area02_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="724"/>
+              <TransformGroup name="5ShelfCorner_area02_start" nodeId="725"/>
+              <TransformGroup name="5ShelfCorner_area02_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="726"/>
+            </TransformGroup>
+            <TransformGroup name="5ShelfCorner_area03" translation="-0.98 1.089 -0.355" nodeId="727">
+              <TransformGroup name="5ShelfCorner_area03_end" translation="1.96 0 0.709999" nodeId="728"/>
+              <TransformGroup name="5ShelfCorner_area03_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="729"/>
+              <TransformGroup name="5ShelfCorner_area03_height" translation="0 0.452 0" nodeId="730"/>
+              <TransformGroup name="5ShelfCorner_area03_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="731"/>
+              <TransformGroup name="5ShelfCorner_area03_start" nodeId="732"/>
+              <TransformGroup name="5ShelfCorner_area03_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="733"/>
+            </TransformGroup>
+            <TransformGroup name="5ShelfCorner_area04" translation="-0.98 1.589 -0.355" nodeId="734">
+              <TransformGroup name="5ShelfCorner_area04_end" translation="1.96 0 0.709999" nodeId="735"/>
+              <TransformGroup name="5ShelfCorner_area04_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="736"/>
+              <TransformGroup name="5ShelfCorner_area04_height" translation="0 0.452 0" nodeId="737"/>
+              <TransformGroup name="5ShelfCorner_area04_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="738"/>
+              <TransformGroup name="5ShelfCorner_area04_start" nodeId="739"/>
+              <TransformGroup name="5ShelfCorner_area04_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="740"/>
+            </TransformGroup>
+            <TransformGroup name="5ShelfCorner_area05" translation="-0.98 2.089 -0.355" nodeId="741">
+              <TransformGroup name="5ShelfCorner_area05_end" translation="1.96 0 0.709999" nodeId="742"/>
+              <TransformGroup name="5ShelfCorner_area05_end2" translation="2.017 0 1.96" rotation="-0 -90 0" nodeId="743"/>
+              <TransformGroup name="5ShelfCorner_area05_height" translation="0 0.452 0" nodeId="744"/>
+              <TransformGroup name="5ShelfCorner_area05_height2" translation="2.727 0.452 0" rotation="-0 -90 0" nodeId="745"/>
+              <TransformGroup name="5ShelfCorner_area05_start" nodeId="746"/>
+              <TransformGroup name="5ShelfCorner_area05_start2" translation="2.727 0 0" rotation="-0 -90 0" nodeId="747"/>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_testAreas" nodeId="748">
+          <TransformGroup name="5ShelfCorner_testAreaStart01" translation="-0.993 0.1 -0.376" nodeId="749">
+            <TransformGroup name="5ShelfCorner_testAreaEnd01" translation="1.996 2.055 0.744" nodeId="750"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_testAreaStart02" translation="1.003 0.1 -0.376" nodeId="751">
+            <TransformGroup name="5ShelfCorner_testAreaEnd02" translation="0.765 2.055 1.995" nodeId="752"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_tipOcclusionUpdateAreas" nodeId="753">
+          <TransformGroup name="5ShelfCorner_tipOcclusionUpdateAreaStart01" translation="-1.013 0 -0.396" nodeId="754">
+            <TransformGroup name="5ShelfCorner_tipOcclusionUpdateAreaEnd01" translation="2.016 0 0.784" nodeId="755"/>
+          </TransformGroup>
+          <TransformGroup name="5ShelfCorner_tipOcclusionUpdateAreaStart02" translation="1.003 0 -0.396" nodeId="756">
+            <TransformGroup name="5ShelfCorner_tipOcclusionUpdateAreaEnd02" translation="0.785 0 2.035" nodeId="757"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="5ShelfCorner_visuals" nodeId="758">
+          <Shape name="5ShelfCorner_vis" shapeId="46" clipDistance="100" nodeId="759" castsShadows="true" receiveShadows="true" materialIds="6">
+            <Shape name="floorMarkers" shapeId="6" clipDistance="100" nodeId="827" castsShadows="true" receiveShadows="true" materialIds="761"/>
+          </Shape>
+        </TransformGroup>
+      </TransformGroup>
+    </TransformGroup>
+  </Scene>
+
+</i3D>

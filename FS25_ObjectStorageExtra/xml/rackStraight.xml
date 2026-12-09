@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<placeable type="oseRack">
+    <annotation>Object Storage Extra - parts rack (type oseRack = the game's object storage + lua/OSE_Rack.lua).
+i3d/racks.i3d holds all 12 racks under one root (0> = racks, children in name order). This XML points at the 5-board group of its kind
+(straight = child 10 5Shelf, corner = child 11 5ShelfCorner) for triggers, placement areas and snap nodes, which are the same for every layout.
+OSE_Rack.lua deletes the other kind's groups at load and shows the frame, board collisions and storage areas of the CHOSEN layout
+(the storageArea list below is only the 5-board default; the Lua replaces it). No filters yet.
+Node paths are raw index paths into racks.i3d - re-check them after every re-export.</annotation>
+
+    <storeData>
+        <name>$l10n_ose_rackStraightName</name>
+        <functions>
+            <function>$l10n_ose_rackFunction</function>
+        </functions>
+        <image>$data/placeables/mapUS/objectStorage/store_objectStorage.png</image>
+        <price>250</price>
+        <dailyUpkeep>0</dailyUpkeep>
+        <lifetime>1000</lifetime>
+        <rotation>0</rotation>
+        <brand>NONE</brand>
+        <species>PLACEABLE</species>
+        <category>storages</category>
+        <brush>
+            <type>placeable</type>
+            <category>decoration</category>
+            <tab>uncategorized</tab>
+        </brush>
+        <canBeSold>true</canBeSold>
+        <showInStore>true</showInStore>
+    </storeData>
+
+    <base>
+        <filename>i3d/racks.i3d</filename>
+    </base>
+
+    <placement useRandomYRotation="false" useManualYRotation="true">
+        <testAreas>
+            <testArea startNode="0>10|4|0" endNode="0>10|4|0|0"/>
+        </testAreas>
+        <sounds>
+            <place template="smallImp"/>
+        </sounds>
+    </placement>
+
+    <clearAreas>
+        <clearArea startNode="0>10|0|0" widthNode="0>10|0|0|1" heightNode="0>10|0|0|0"/>
+    </clearAreas>
+
+    <!-- furniture: never deform the ground it stands on -->
+    <leveling requireLeveling="false">
+        <levelAreas>
+            <levelArea startNode="0>10|2|0" widthNode="0>10|2|0|1" heightNode="0>10|2|0|0"/>
+        </levelAreas>
+    </leveling>
+
+    <tipOcclusionUpdateAreas>
+        <tipOcclusionUpdateArea startNode="0>10|5|0" endNode="0>10|5|0|0"/>
+    </tipOcclusionUpdateAreas>
+
+    <ai>
+        <updateAreas>
+            <updateArea startNode="0>10|5|0" endNode="0>10|5|0|0"/>
+        </updateAreas>
+    </ai>
+
+    <!-- deliberately empty: a rack is furniture, not a roofed building. The element itself stops the game's
+         "Missing indoor areas" warning. -->
+    <indoorAreas/>
+
+    <infoTrigger triggerNode="0>10|3|0"/>
+
+    <!-- step 1: no filters. One storage area per board, bottom to top. -->
+    <objectStorage supportsBales="false" supportsPallets="true" capacity="60" maxLength="2" maxWidth="2" maxHeight="2">
+        <playerTrigger node="0>10|3|1"/>
+        <spawnAreas>
+            <spawnArea startNode="0>10|3|3" endNode="0>10|3|3|0" maxHeight="1"/>
+        </spawnAreas>
+        <storageAreas>
+            <storageArea startNode="0>10|3|4|0|2" endNode="0>10|3|4|0|0" maxHeight="0.45"/>
+            <storageArea startNode="0>10|3|4|1|2" endNode="0>10|3|4|1|0" maxHeight="0.45"/>
+            <storageArea startNode="0>10|3|4|2|2" endNode="0>10|3|4|2|0" maxHeight="0.45"/>
+            <storageArea startNode="0>10|3|4|3|2" endNode="0>10|3|4|3|0" maxHeight="0.45"/>
+            <storageArea startNode="0>10|3|4|4|2" endNode="0>10|3|4|4|0" maxHeight="0.45"/>
+        </storageAreas>
+    </objectStorage>
+</placeable>
