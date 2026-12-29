@@ -66,6 +66,8 @@ local function readItems(filename, source)
                 brand = (brand ~= nil and brand ~= "") and brand or nil,
                 stackable = Utils.getNoNil(getXMLBool(xml, key .. "#stackable"), true),
                 maxStack = getXMLInt(xml, key .. "#maxStack"),
+                only = getXMLInt(xml, key .. "#only"),             -- the item counts for this row ONLY in this brand / tier (5 = used)
+                usedRow = Utils.getNoNil(getXMLBool(xml, key .. "#usedRow"), false),   -- part of what the parts tub takes
                 forklift = Utils.getNoNil(getXMLBool(xml, key .. "#forklift"), false),
                 width = getXMLFloat(xml, key .. "#width"),
                 height = getXMLFloat(xml, key .. "#height"),
@@ -251,7 +253,8 @@ end
 function OSE_Catalog.findItem(xmlFilename, configurations)
     local path = normPath(xmlFilename)
     for _, entry in ipairs(OSE_Catalog.entries) do
-        if entry.path ~= nil and kindMatches(entry, path, configurations) then return entry end
+        -- a "used only" row is a second row for an item that already has its own entry: never the item's entry
+        if entry.path ~= nil and entry.only == nil and kindMatches(entry, path, configurations) then return entry end
     end
     return nil
 end
@@ -309,7 +312,7 @@ end
 --- the choices of one item on the setup screen, in click order: { { state = 0, name = "No" }, ... }
 function OSE_Catalog.getChoices(entry)
     local choices = { { state = 0, name = "No" } }
-    if entry.branded then
+    if entry.branded and entry.only == nil then
         local count = entry.brandNames ~= nil and #entry.brandNames or 3
         for i = 1, math.min(count, #OSE_Catalog.BRAND_STATES) do
             local state = OSE_Catalog.BRAND_STATES[i]
@@ -330,10 +333,24 @@ function OSE_Catalog.accepts(rule, xmlFilename, configurations, quality)
     for _, entry in ipairs(OSE_Catalog.entries) do
         local state = rule[entry.id] or 0
         if state > 0 and kindMatches(entry, path, configurations) then
-            if state == OSE_Catalog.STATE_ANY or q == nil or q == state then return true end
+            if entry.only ~= nil then
+                if q == entry.only then return true end            -- a "used only" row: nothing but that tier
+            elseif state == OSE_Catalog.STATE_ANY or q == nil or q == state then
+                return true
+            end
         end
     end
     return false
+end
+
+--- the setting of a board that takes every kind of USED part and nothing else (the rows marked usedRow="true"):
+--- what the parts tub is set to when it is put on a rack
+function OSE_Catalog.newUsedRule()
+    local rule = {}
+    for _, entry in ipairs(OSE_Catalog.entries) do
+        if entry.usedRow then rule[entry.id] = OSE_Catalog.STATE_ANY end
+    end
+    return rule
 end
 
 --- when a rule takes this KIND of item but only in another brand: that brand's state and the entry, else nil
@@ -343,7 +360,7 @@ function OSE_Catalog.getOtherBrandWanted(rule, xmlFilename, configurations, qual
     if q == nil or rule == nil then return nil end
     for _, entry in ipairs(OSE_Catalog.entries) do
         local state = rule[entry.id] or 0
-        if state > 0 and state ~= OSE_Catalog.STATE_ANY and state ~= q and kindMatches(entry, path, configurations) then
+        if state > 0 and entry.only == nil and state ~= OSE_Catalog.STATE_ANY and state ~= q and kindMatches(entry, path, configurations) then
             return state, entry
         end
     end

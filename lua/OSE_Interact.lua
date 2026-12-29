@@ -1,4 +1,4 @@
--- Object Storage Extra - what you do at a rack:
+-- Object Storage Extra - what you do at a rack (the spec, 2026-11-15):
 --   R, holding an Advanced Damage System (ADS) part -> put it on the rack (first board that accepts it and has room)
 --   R, empty hands                                  -> list of stored parts; the one you pick goes into your hand
 --   Shift+R                                         -> the setup screen: pick a board, tick what it accepts, OK
@@ -36,6 +36,15 @@ function OSE_Interact.getAds()
         end
     end
     return nil
+end
+
+--- the same, for code that runs EVERY FRAME: without ADS in the game the search is only repeated every 2 seconds
+function OSE_Interact.getAdsEveryFrame()
+    if OSE_Interact.adsEnv ~= nil then return OSE_Interact.adsEnv end
+    local now = g_time or 0
+    if now < (OSE_Interact.adsNextTry or 0) then return nil end
+    OSE_Interact.adsNextTry = now + 2000
+    return OSE_Interact.getAds()
 end
 
 -- the hand tool a player holds; nil with empty hands (the game's bare "hands" are a hand tool too and do not count)
@@ -98,7 +107,7 @@ end
 local TIER_NAMES = { OEM = "OEM", AFTERMARKET = "Aftermarket", PREMIUM = "Premium", USED = "Used" }
 
 --- What EXACTLY a live item is, as one line of text: this is what the take list shows and what tells two stored
--- items apart (a radiator for one tractor and a radiator for another must be told apart).
+-- items apart (2026-11-15: "a radiator for a MF and a radiator for a JD - I need to pick which one").
 --   air filter / battery ...... shop name + size + brand            "Air Filter Element (L) - Lizard"
 --   tub / grease .............. shop name + brand (+ how full)      "Coolant Canister - Premium (60%)"
 --   spare parts box ........... part + vehicle + tier               "Radiator - Massey Ferguson 8S - Premium"
@@ -568,6 +577,15 @@ function OSE_Interact.setupServer(player, rack, board, mask)
     local bad = checkRequest(player, rack)
     if bad ~= nil then return bad end
     if board == nil or board < 1 or board > rack:getOseBoardCount() or type(mask) ~= "table" then return R.FAILED end
+    if rack.getOseTub ~= nil and rack:getOseTub() and board == OSE_Registry.TUB.board then
+        -- the board under the used parts tub: used parts only, whatever was asked for
+        local used = {}
+        for id, state in pairs(mask) do
+            local entry = OSE_Catalog.byId[id]
+            if entry ~= nil and entry.usedRow and state > 0 then used[id] = state end
+        end
+        mask = used
+    end
     for _, entry in ipairs(OSE_Rack.getEntriesOnBoard(rack, board)) do
         local a = entry.palletAttributes
         if a ~= nil and not OSE_Catalog.accepts(mask, a.configFileName, a.configurations, entry.oseQuality) then
@@ -589,6 +607,58 @@ function OSE_Interact.markerServer(player, rack, isOn)
     rack:setOseMarker(isOn == true)
     g_server:broadcastEvent(OSE_RackEvent.newMarker(rack, isOn == true), false)
     dbg("MARKER server: floor marker %s", isOn and "on" or "off")
+    return nil
+end
+
+--- put the parts tub on / take it off the rack's bottom board. Only while that board holds nothing (the parts on it
+-- would have to move between the board and the tub). @return nil when done, else a OSE_RackEvent.RESULT code
+function OSE_Interact.tubServer(player, rack, isOn)
+    local R = OSE_RackEvent.RESULT
+    local bad = checkRequest(player, rack)
+    if bad ~= nil then return bad end
+    if rack.canOseHaveTub == nil or not rack:canOseHaveTub() then return R.FAILED end
+    if rack:getOseTub() == (isOn == true) then return nil end
+    -- 2026-12-22: a rack is BOUGHT with or without the tub (placer choice); it is never fitted or taken
+    -- off afterwards. The rest of this function is kept for a possible later "remove the tub" and is not reached.
+    if true then return R.FAILED end
+    local onBoard = OSE_Rack.countOnBoard(rack, OSE_Registry.TUB.board)
+    if onBoard > 0 then
+        dbg("TUB server: refused, the bottom board still holds %d part(s)", onBoard)
+        return R.TUB_NOT_EMPTY
+    end
+    local now = rack:setOseTub(isOn == true)
+    g_server:broadcastEvent(OSE_RackEvent.newTub(rack, now), false)
+    dbg("TUB server: parts tub %s", now and "on" or "off")
+    -- the tub is for old used parts: putting it on sets the bottom board to every kind of used part and nothing
+    -- else; taking it off gives the board back its "Anything". Either can be changed afterwards on the setup screen.
+    local rule = now and OSE_Catalog.newUsedRule() or OSE_Catalog.newAnyRule()
+    if next(rule) ~= nil then
+        rack:setOseBoardMask(OSE_Registry.TUB.board, rule)
+        g_server:broadcastEvent(OSE_RackEvent.newSetup(rack, OSE_Registry.TUB.board, rule), false)
+    end
+    if OSE_SetupDialog ~= nil then OSE_SetupDialog.onTubChanged(rack) end
+    return nil
+end
+
+--- turn a STANDING rack into another of the placer's choices (other boards, or the used parts tub fitted / taken
+-- out). 2026-12-29: the rack stays where it stands, it must be EMPTY, and it is free (already paid for).
+-- @return nil when done, else a OSE_RackEvent.RESULT code
+function OSE_Interact.layoutServer(player, rack, choiceIndex)
+    local R = OSE_RackEvent.RESULT
+    local bad = checkRequest(player, rack)
+    if bad ~= nil then return bad end
+    if rack.getOseLayout == nil or OSE_Registry.CHOICES[choiceIndex] == nil then return R.FAILED end
+    if OSE_Rack.getChoice(rack) == choiceIndex then return nil end
+    local storage = rack.spec_objectStorage
+    local stored = math.max(storage.numStoredObjects or 0, storage.storedObjects ~= nil and #storage.storedObjects or 0)
+    if stored > 0 then
+        dbg("CHANGE server: refused, the rack still holds %d part(s)", stored)
+        return R.RACK_NOT_EMPTY
+    end
+    if not OSE_Rack.applyChoice(rack, choiceIndex) then return R.FAILED end
+    g_server:broadcastEvent(OSE_RackEvent.newLayout(rack, choiceIndex), false)
+    dbg("CHANGE server: rack is now choice %d", choiceIndex)
+    if OSE_SetupDialog ~= nil then OSE_SetupDialog.onTubChanged(rack) end
     return nil
 end
 
@@ -623,6 +693,8 @@ end
 function OSE_Interact.showResult(result)
     local R = OSE_RackEvent.RESULT
     dbg("RESULT %s", tostring(result))
+    local layoutAsked = OSE_Interact.layoutAsked
+    OSE_Interact.layoutAsked = nil
     if g_currentMission == nil or result == nil or result == R.WITHDRAWN then return end
     if result == R.STORED or result == R.SETUP_OK then
         g_currentMission:addIngameNotification(FSBaseMission.INGAME_NOTIFICATION_OK,
@@ -633,9 +705,19 @@ function OSE_Interact.showResult(result)
     RESULT_TEXT = RESULT_TEXT or {
         [R.FULL] = "ose_depositFull", [R.NOT_ACCEPTED] = "ose_depositNotAccepted", [R.NOTHING_HELD] = "ose_depositNothing",
         [R.NO_ACCESS] = "ose_depositNoAccess", [R.TOO_BIG] = "ose_depositTooBig", [R.HANDS_FULL] = "ose_takeHandsFull",
-        [R.GONE] = "ose_takeGone", [R.BOARD_NOT_EMPTY] = "ose_setupNotEmpty",
+        [R.GONE] = "ose_takeGone", [R.BOARD_NOT_EMPTY] = "ose_setupNotEmpty", [R.TUB_NOT_EMPTY] = "ose_setupTubNotEmpty",
+        [R.RACK_NOT_EMPTY] = "ose_changeNotEmpty",
     }
+    -- a refused switch on the setup screen: its switches go back to what the rack really has
+    if OSE_SetupDialog ~= nil and (result == R.TUB_NOT_EMPTY or result == R.RACK_NOT_EMPTY or layoutAsked) then
+        OSE_SetupDialog.onTubChanged(nil)
+    end
     local text = txt(RESULT_TEXT[result] or "ose_depositFailed")
+    if result == R.RACK_NOT_EMPTY then
+        -- the setup screen is open and would hide a warning on the game screen
+        InfoDialog.show(text)
+        return
+    end
     local info = OSE_Interact.lastDeposit
     if info ~= nil and (result == R.NOT_ACCEPTED or result == R.FULL or result == R.TOO_BIG) then
         -- say WHICH part, and when a board takes this part in another brand, say so
@@ -942,7 +1024,7 @@ end
 
 -- every frame while on foot: cheap (one rectangle test per rack every 250 ms, a key read per frame only at a rack)
 function OSE_Interact:update(dt)
-    if not OSE_Interact.adsHooked then OSE_Interact.installAdsHooks() end
+    if not OSE_Interact.adsHooked and OSE_Interact.getAdsEveryFrame() ~= nil then OSE_Interact.installAdsHooks() end
 
     OSE_Interact.timer = OSE_Interact.timer + dt
     if OSE_Interact.timer >= CHECK_MS then
@@ -990,8 +1072,12 @@ function OSE_Interact:update(dt)
         OSE_Interact.setupKeyDown = false
         return
     end
-    OSE_Interact.setupKeys = OSE_Interact.setupKeys or getSetupKeySets()
-    g_currentMission:addExtraPrintText(string.format(txt("ose_setupHint"), keySetLabel(OSE_Interact.setupKeys)))
+    if OSE_Interact.setupKeys == nil or OSE_Interact.setupHint == nil then
+        -- worked out once (and again after the key bindings were re-registered), not every frame
+        OSE_Interact.setupKeys = OSE_Interact.setupKeys or getSetupKeySets()
+        OSE_Interact.setupHint = string.format(txt("ose_setupHint"), keySetLabel(OSE_Interact.setupKeys))
+    end
+    g_currentMission:addExtraPrintText(OSE_Interact.setupHint)
     local down = keySetsDown(OSE_Interact.setupKeys)
     if down and not OSE_Interact.setupKeyDown then
         dbg("KEY %s: set up boards", keySetLabel(OSE_Interact.setupKeys))
@@ -1020,9 +1106,26 @@ function OSE_Interact.requestMarker(rack, isOn)
     end)
 end
 
+--- called by the setup screen: ask the server to turn this standing rack into another placer choice
+function OSE_Interact.requestLayout(rack, choiceIndex)
+    dbg("CHANGE ask: choice %s", tostring(choiceIndex))
+    OSE_Interact.layoutAsked = true       -- a refusal puts the screen's choice back (see showResult)
+    request(OSE_RackEvent.newLayout(rack, choiceIndex), function()
+        return OSE_Interact.layoutServer(g_localPlayer, rack, choiceIndex)
+    end)
+end
+
+--- called by the setup screen: ask the server to put the parts tub on / take it off the rack
+function OSE_Interact.requestTub(rack, isOn)
+    dbg("TUB ask: %s", isOn and "on" or "off")
+    request(OSE_RackEvent.newTub(rack, isOn), function()
+        return OSE_Interact.tubServer(g_localPlayer, rack, isOn)
+    end)
+end
+
 PlayerInputComponent.registerActionEvents = Utils.appendedFunction(PlayerInputComponent.registerActionEvents, function(self)
     if not self.player.isOwner then return end
-    OSE_Interact.setupKeys = nil
+    OSE_Interact.setupKeys, OSE_Interact.setupHint = nil, nil
     dbg("INPUT rack keys ready: ADS %s", OSE_Interact.getAds() ~= nil and "found" or "NOT loaded")
     if not OSE_Interact.updating and g_currentMission ~= nil then
         g_currentMission:addUpdateable(OSE_Interact)

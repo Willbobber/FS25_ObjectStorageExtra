@@ -13,11 +13,15 @@ OSE_RackEvent = {}
 local OSE_RackEvent_mt = Class(OSE_RackEvent, Event)
 InitEventClass(OSE_RackEvent, "OSE_RackEvent")
 
-OSE_RackEvent.ACTION = { DEPOSIT = 1, WITHDRAW = 2, SETUP = 3, RESULT = 4, DEPOSIT_CARRIED = 5, NOTICE = 6, MARKER = 7 }
+--   TUB       client -> server : put the parts tub on / take it off this rack   server -> all clients : it was set
+--   LAYOUT    client -> server : turn this standing rack into this placer choice (other boards / the tub)
+--             server -> all clients : it was changed
+OSE_RackEvent.ACTION = { DEPOSIT = 1, WITHDRAW = 2, SETUP = 3, RESULT = 4, DEPOSIT_CARRIED = 5, NOTICE = 6, MARKER = 7, TUB = 8, LAYOUT = 9 }
 OSE_RackEvent.NOTICE = { NOT_SET = 1, NO_ROOM = 2, FULL = 3, REFUSED = 4 }
 OSE_RackEvent.RESULT = {
     STORED = 1, FULL = 2, NOT_ACCEPTED = 3, NOTHING_HELD = 4, FAILED = 5, NO_ACCESS = 6, TOO_BIG = 7,
-    WITHDRAWN = 8, HANDS_FULL = 9, GONE = 10, BOARD_NOT_EMPTY = 11, SETUP_OK = 12,
+    WITHDRAWN = 8, HANDS_FULL = 9, GONE = 10, BOARD_NOT_EMPTY = 11, SETUP_OK = 12, TUB_NOT_EMPTY = 13,
+    RACK_NOT_EMPTY = 14,
 }
 
 function OSE_RackEvent.emptyNew()
@@ -58,6 +62,18 @@ function OSE_RackEvent.newMarker(rack, isOn)
     return self
 end
 
+function OSE_RackEvent.newTub(rack, isOn)
+    local self = OSE_RackEvent.emptyNew()
+    self.action, self.rack, self.isOn = OSE_RackEvent.ACTION.TUB, rack, isOn == true
+    return self
+end
+
+function OSE_RackEvent.newLayout(rack, choice)
+    local self = OSE_RackEvent.emptyNew()
+    self.action, self.rack, self.choice = OSE_RackEvent.ACTION.LAYOUT, rack, choice
+    return self
+end
+
 function OSE_RackEvent.newNotice(rack, code, name)
     local self = OSE_RackEvent.emptyNew()
     self.action, self.rack, self.code, self.name = OSE_RackEvent.ACTION.NOTICE, rack, code, name
@@ -92,8 +108,10 @@ function OSE_RackEvent:writeStream(streamId, connection)
     elseif self.action == A.SETUP then
         streamWriteUInt8(streamId, self.board or 1)
         streamWriteString(streamId, OSE_Catalog.ruleToText(self.mask))
-    elseif self.action == A.MARKER then
+    elseif self.action == A.MARKER or self.action == A.TUB then
         streamWriteBool(streamId, self.isOn == true)
+    elseif self.action == A.LAYOUT then
+        streamWriteUInt8(streamId, self.choice or 0)
     end
 end
 
@@ -118,8 +136,10 @@ function OSE_RackEvent:readStream(streamId, connection)
         elseif self.action == A.SETUP then
             self.board = streamReadUInt8(streamId)
             self.mask = OSE_Catalog.textToRule(streamReadString(streamId))
-        elseif self.action == A.MARKER then
+        elseif self.action == A.MARKER or self.action == A.TUB then
             self.isOn = streamReadBool(streamId)
+        elseif self.action == A.LAYOUT then
+            self.choice = streamReadUInt8(streamId)
         end
     end
     self:run(connection)
@@ -138,6 +158,13 @@ function OSE_RackEvent:run(connection)
         elseif self.action == A.MARKER and self.rack ~= nil and self.rack.setOseMarker ~= nil then
             self.rack:setOseMarker(self.isOn)
             if OSE_SetupDialog ~= nil then OSE_SetupDialog.onMarkerChanged(self.rack) end
+        elseif self.action == A.TUB and self.rack ~= nil and self.rack.setOseTub ~= nil then
+            self.rack:setOseTub(self.isOn)
+            if OSE_SetupDialog ~= nil then OSE_SetupDialog.onTubChanged(self.rack) end
+        elseif self.action == A.LAYOUT and self.rack ~= nil and self.rack.getOseLayout ~= nil then
+            OSE_Rack.applyChoice(self.rack, self.choice)
+            if OSE_Interact ~= nil then OSE_Interact.layoutAsked = nil end
+            if OSE_SetupDialog ~= nil then OSE_SetupDialog.onTubChanged(self.rack) end
         end
         return
     end
@@ -155,6 +182,10 @@ function OSE_RackEvent:run(connection)
         result = OSE_Interact.setupServer(player, self.rack, self.board, self.mask)
     elseif self.action == A.MARKER then
         result = OSE_Interact.markerServer(player, self.rack, self.isOn)
+    elseif self.action == A.TUB then
+        result = OSE_Interact.tubServer(player, self.rack, self.isOn)
+    elseif self.action == A.LAYOUT then
+        result = OSE_Interact.layoutServer(player, self.rack, self.choice)
     end
     if result ~= nil then
         connection:sendEvent(OSE_RackEvent.newResult(result))

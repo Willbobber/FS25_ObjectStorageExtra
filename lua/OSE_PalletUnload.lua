@@ -1,6 +1,6 @@
 -- Object Storage Extra - a PALLET of parts set down at a rack empties itself onto the rack.
 --
--- The request: "if I use a forklift to place a pallet of air filters in the trigger area of the rack, can it
+-- 2026-11-15: "if I use a forklift to place a pallet of air filters in the trigger area of the rack, can it
 -- then add those parts to the selected boards?"
 --
 -- What happens (server only):
@@ -106,6 +106,7 @@ function OSE_PalletUnload.addStoredPart(rack, board, xmlFilename, configurations
     entry.palletAttributes = {
         ownerFarmId = farmId, configFileName = xmlFilename, isBigBag = false,
         configurations = configurations,
+        fillLevel = 0,          -- never nil: see OSE_Rack.addAbstactObjectToObjectStorage
     }
     if fillType ~= nil and fillLevel ~= nil then
         entry.palletAttributes.fillType, entry.palletAttributes.fillLevel = fillType, fillLevel
@@ -190,7 +191,7 @@ end
 function OSE_PalletUnload:update(dt)
     if g_server == nil or g_currentMission == nil or OSE_Interact == nil then return end
     if next(OSE_Registry.racks) == nil then return end
-    local ads = OSE_Interact.getAds()
+    local ads = OSE_Interact.getAdsEveryFrame()
     -- unpacking ADS part pallets needs ADS; taking whole items in does not
     local hasPackApi = ads ~= nil and ads.ADS_ConsumablePack ~= nil and ads.ADS_ConsumablePack.takePartServer ~= nil
 

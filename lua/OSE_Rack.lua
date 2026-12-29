@@ -46,11 +46,27 @@ function OSE_Rack.registerFunctions(placeableType)
     SpecializationUtil.registerFunction(placeableType, "setOseBoardMask", OSE_Rack.setOseBoardMask)
     SpecializationUtil.registerFunction(placeableType, "getOseMarker", OSE_Rack.getOseMarker)
     SpecializationUtil.registerFunction(placeableType, "setOseMarker", OSE_Rack.setOseMarker)
+    SpecializationUtil.registerFunction(placeableType, "canOseHaveTub", OSE_Rack.canOseHaveTub)
+    SpecializationUtil.registerFunction(placeableType, "getOseTub", OSE_Rack.getOseTub)
+    SpecializationUtil.registerFunction(placeableType, "setOseTub", OSE_Rack.setOseTub)
 end
 
 function OSE_Rack.registerOverwrittenFunctions(placeableType)
     SpecializationUtil.registerOverwrittenFunction(placeableType, "updateObjectStorageVisualAreas", OSE_Rack.updateObjectStorageVisualAreas)
     SpecializationUtil.registerOverwrittenFunction(placeableType, "updateInfo", OSE_Rack.updateInfo)
+    SpecializationUtil.registerOverwrittenFunction(placeableType, "addAbstactObjectToObjectStorage", OSE_Rack.addAbstactObjectToObjectStorage)
+end
+
+-- Every stored part goes through this one game function (stored by hand, loaded from the savegame, taken off a
+-- pallet). A part WITHOUT a fill unit (filters, batteries, boxes) gets no fill level at all from the game on the
+-- server / in single player, while a client is given 0 for the same part. Other mods that total up object storages
+-- (Time Saving Stock Check does "fillLevel > 0" on every stored pallet) then stop with a script error and their page
+-- stays empty. Give such a part the 0 the clients already have. Nothing else changes: the game only saves / sends
+-- the fill level when there is a fill type.
+function OSE_Rack:addAbstactObjectToObjectStorage(superFunc, abstractObject, ...)
+    local a = abstractObject ~= nil and abstractObject.palletAttributes or nil
+    if a ~= nil and a.fillLevel == nil then a.fillLevel = 0 end
+    return superFunc(self, abstractObject, ...)
 end
 
 function OSE_Rack.registerEventListeners(placeableType)
@@ -64,6 +80,7 @@ end
 function OSE_Rack.registerSavegameXMLPaths(schema, basePath)
     schema:register(XMLValueType.INT, basePath .. "#layout", "Rack layout (1-6: 2 boards A, 2 boards B, 3, 4 A, 4 B, 5 boards)")
     schema:register(XMLValueType.BOOL, basePath .. "#marker", "Floor marker (the marked area in front of the rack) shown", true)
+    schema:register(XMLValueType.BOOL, basePath .. "#tub", "Parts tub on the bottom board (2-board rack with the tall bottom gap only)", false)
     schema:register(XMLValueType.STRING, basePath .. "#boards", "What each board accepts, bottom to top: boards separated by spaces, ids joined by +")
     -- per stored part (the entry itself is saved by the game's object storage)
     local objectKey = "placeables.placeable(?).objectStorage.object(?)." .. tostring(MOD_NAME) .. ".ose"
@@ -135,19 +152,44 @@ function OSE_Rack:onLoad(savegame)
     spec.boardCount = 0
     spec.markerOn = true         -- floor marker in front of the rack: shown until the player turns it off (setup screen)
 
-    -- which rack groups belong to this rack, which belong to the other kind
+    -- which rack groups belong to this rack (its kind's group suffix), which belong to the other kinds
+    local kind = OSE_Registry ~= nil and OSE_Registry.getKindByXml(self.configFileName) or nil
+    local suffix = kind ~= nil and kind.groupSuffix or (spec.isCorner and "Corner" or "")
+    local otherSuffixes = { "", "Corner" }
+    if OSE_Registry ~= nil then
+        otherSuffixes = {}
+        for _, k in ipairs(OSE_Registry.KINDS) do otherSuffixes[#otherSuffixes + 1] = k.groupSuffix end
+    end
+    spec.kindId = kind ~= nil and kind.id or (spec.isCorner and "corner" or "straight")
     local mine, others = {}, {}
     for index, name in ipairs(OSE_Rack.LAYOUTS) do
-        if spec.isCorner then
-            mine[name .. "Corner"], others[name] = index, true
-        else
-            mine[name], others[name .. "Corner"] = index, true
+        mine[name .. suffix] = index
+        for _, other in ipairs(otherSuffixes) do
+            if other ~= suffix then others[name .. other] = true end
         end
     end
 
-    -- a placeable's rootNode is the i3d's own root; the rack groups sit one level down, under the "racks" node
-    local container = childByName(self.rootNode, "racks") or self.rootNode
+    -- a placeable's rootNode is the i3d's own root; the rack groups sit one level down, under the container node
+    -- ("racks", or the kind's own container when the kind has its own i3d)
+    local containerName = OSE_Registry ~= nil and OSE_Registry.getContainerName(kind) or "racks"
+    local container = childByName(self.rootNode, containerName) or self.rootNode
     spec.container = container
+    spec.tubOn, spec.tubNode, spec.tubArea = false, nil, nil
+
+    -- The parts tub is in the i3d under its own root node ("racksExtras"), so this rack has its own copy. That root
+    -- is one of the placeable's components (the game shows / hides those itself), so it is never deleted: the tub
+    -- group below it is hidden and its collision switched off until the tub is switched on (setOseTub).
+    local tubInfo = OSE_Registry ~= nil and OSE_Registry.TUB or nil
+    local extras = tubInfo ~= nil and container ~= self.rootNode and childByName(self.rootNode, tubInfo.container) or nil
+    if extras ~= nil then
+        spec.tubNode = childByName(extras, tubInfo.group)
+        if spec.tubNode ~= nil then
+            spec.tubArea = childByName(spec.tubNode, tubInfo.area)
+            OSE_Rack.showTub(spec, false)
+        end
+    end
+    dbg("RACK onLoad: parts tub node %s, its area %s", spec.tubNode ~= nil and "found" or "NOT in the i3d",
+        spec.tubArea ~= nil and "found" or "not found")
 
     local toDelete = {}
     for i = 0, getNumOfChildren(container) - 1 do
@@ -192,7 +234,7 @@ function OSE_Rack:onLoad(savegame)
     local found = 0
     for _ in pairs(spec.layouts) do found = found + 1 end
     dbg("RACK onLoad %s: %d layout groups found, %d nodes deleted, layout asked for at purchase: %s",
-        spec.isCorner and "corner" or "straight", found, #toDelete, tostring(wanted))
+        tostring(spec.kindId), found, #toDelete, tostring(wanted))
     if found == 0 then
         -- never break the rack: without the groups it simply stays the 5-board rack the XML describes
         local names = {}
@@ -200,7 +242,15 @@ function OSE_Rack:onLoad(savegame)
         Logging.warning("[OSE] no rack layout groups found under '%s' (children: %s) - layouts are off for this rack",
             getName(container), table.concat(names, ", "))
     end
-    OSE_Rack.applyLayout(self, wanted or OSE_Rack.DEFAULT_LAYOUT)
+    -- the placer's choice number: 1..6 = a layout, the one after = the 2-board rack with the used parts tub fitted
+    local choice = wanted ~= nil and OSE_Registry ~= nil and OSE_Registry.CHOICES ~= nil and OSE_Registry.CHOICES[wanted] or nil
+    OSE_Rack.applyLayout(self, choice ~= nil and choice.layout or wanted or OSE_Rack.DEFAULT_LAYOUT)
+    if choice ~= nil and choice.tub then
+        local fitted = self:setOseTub(true)
+        if fitted then spec.boardMask[OSE_Registry.TUB.board] = OSE_Catalog.newUsedRule() end
+        dbg("RACK onLoad: bought with the used parts tub -> %s, bottom board accepts %s", fitted and "fitted" or "NOT fitted (no tub in this rack)",
+            OSE_Catalog.ruleToText(spec.boardMask[OSE_Registry.TUB.board]))
+    end
 
     -- The game's own "R: open storage" prompt at the rack becomes ours: with empty hands R opens the list of parts to
     -- take into the hand. (With a part in the hand R is ADS's put-down key, which OSE_Interact turns into "put on rack".)
@@ -255,6 +305,7 @@ local function rebuildStorageAreas(self, spec)
     end
     table.sort(boards, function(a, b) return getName(a) < getName(b) end)   -- area01 (bottom) .. area0N (top)
 
+    local tubInfo = OSE_Registry ~= nil and OSE_Registry.TUB or nil
     local areas = {}
     for boardIndex, board in ipairs(boards) do
         local nodes = {}
@@ -262,6 +313,16 @@ local function rebuildStorageAreas(self, spec)
             local child = getChildAt(board, j)
             local key = string.match(getName(child), "_(%a+%d?)$")     -- start, end, height, start2, end2, height2
             if key ~= nil then nodes[key] = child end
+        end
+        -- with the parts tub on, the tub's floor takes the place of the long section of the board it stands on
+        -- (start / end / height); a corner's side arm (start2 / end2 / height2) stays on the board
+        if tubInfo ~= nil and spec.tubOn and spec.tubArea ~= nil and entityExists(spec.tubArea) and boardIndex == tubInfo.board then
+            nodes["start"], nodes["end"], nodes["height"] = nil, nil, nil
+            for j = 0, getNumOfChildren(spec.tubArea) - 1 do
+                local child = getChildAt(spec.tubArea, j)
+                local key = string.match(getName(child), "_(%a+)$")
+                if key == "start" or key == "end" or key == "height" then nodes[key] = child end
+            end
         end
         for arm, suffix in ipairs({ "", "2" }) do
             local startNode, endNode, heightNode = nodes["start" .. suffix], nodes["end" .. suffix], nodes["height" .. suffix]
@@ -310,6 +371,9 @@ function OSE_Rack.applyLayout(self, index)
         end
     end
     spec.layout = index
+    if spec.tubOn and not OSE_Rack.canOseHaveTub(self) then
+        OSE_Rack.setOseTub(self, false)        -- the tub only fits the one layout
+    end
     local numAreas = rebuildStorageAreas(self, spec)
     for b = 1, spec.boardCount do
         spec.boardMask[b] = spec.boardMask[b] or OSE_Catalog.newAnyRule()
@@ -347,14 +411,107 @@ function OSE_Rack:setOseMarker(isOn)
     return true
 end
 
+---------------------------------------------------------------------------------------------------
+-- parts tub (see OSE_Registry.TUB): a tub on the bottom board of the 2-board rack with the tall bottom gap, all kinds
+
+--- can THIS rack have the tub? (its layout decides; the tub must be in the rack's i3d)
+function OSE_Rack:canOseHaveTub()
+    local spec = self[OSE_Rack.SPEC_NAME]
+    local tub = OSE_Registry ~= nil and OSE_Registry.TUB or nil
+    return spec ~= nil and tub ~= nil and spec.tubNode ~= nil and spec.layout == tub.layout
+        and spec.layouts ~= nil and spec.layouts[tub.layout] ~= nil
+end
+
+-- collision shapes anywhere below a node (shapes that are a rigid body, or were one before being switched off)
+local function collectBodies(node, list)
+    for i = 0, getNumOfChildren(node) - 1 do
+        local child = getChildAt(node, i)
+        if getHasClassId(child, ClassIds.SHAPE) and getRigidBodyType(child) ~= RigidBodyType.NONE then list[#list + 1] = child end
+        collectBodies(child, list)
+    end
+    return list
+end
+
+--- show / hide the rack's own tub. Its collision is switched between STATIC and NONE and never unlinked, the same
+-- as the board collisions of the layouts (see applyLayout), so the engine logs no "Static actor moved".
+function OSE_Rack.showTub(spec, isOn)
+    local node = spec.tubNode
+    if node == nil or not entityExists(node) then return end
+    spec.tubBodies = spec.tubBodies or collectBodies(node, {})
+    setVisibility(node, isOn)
+    if spec.tubBodiesOn ~= isOn then
+        for _, body in ipairs(spec.tubBodies) do
+            setRigidBodyType(body, isOn and RigidBodyType.STATIC or RigidBodyType.NONE)
+        end
+        spec.tubBodiesOn = isOn
+    end
+end
+
+function OSE_Rack:getOseTub()
+    local spec = self[OSE_Rack.SPEC_NAME]
+    return spec ~= nil and spec.tubOn == true
+end
+
+--- put the tub on / take it off. Callers do the checks (board empty, access) and the syncing; this only sets it.
+-- @return the state the rack ends up in (false when this rack cannot have a tub)
+function OSE_Rack:setOseTub(isOn)
+    local spec = self[OSE_Rack.SPEC_NAME]
+    if spec == nil then return false end
+    isOn = isOn == true and OSE_Rack.canOseHaveTub(self)
+    OSE_Rack.showTub(spec, isOn)
+    local changed = spec.tubOn ~= isOn
+    spec.tubOn = isOn
+    local numAreas = rebuildStorageAreas(self, spec)
+    dbg("RACK parts tub %s (%d storage area(s))", isOn and "ON" or "OFF", numAreas)
+    -- parts already drawn must move with the change
+    local storage = self.spec_objectStorage
+    if changed and storage ~= nil and storage.objectInfos ~= nil and #storage.objectInfos > 0 and self.updateObjectStorageVisualAreas ~= nil then
+        pcall(self.updateObjectStorageVisualAreas, self)
+    end
+    return isOn
+end
+
 function OSE_Rack:getOseLayout()
     local spec = self[OSE_Rack.SPEC_NAME]
     return spec ~= nil and spec.layout or OSE_Rack.DEFAULT_LAYOUT
 end
 
---- change the layout of a standing rack. Not used by a key yet (only sensible while the rack is empty).
+--- change the layout of a standing rack (only sensible while the rack is empty; see applyChoice)
 function OSE_Rack:setOseLayout(index)
     return OSE_Rack.applyLayout(self, index)
+end
+
+--- which of the placer's choices (OSE_Registry.CHOICES: the six layouts, then "2 boards + used parts tub") this
+-- standing rack is
+function OSE_Rack.getChoice(self)
+    if self:getOseTub() then return OSE_Registry.TUB_CHOICE end
+    return self:getOseLayout()
+end
+
+--- turn a STANDING rack into another of the placer's choices: other boards, or the used parts tub fitted / taken
+-- out. The rack stays where it is (frame, footprint and snap nodes are the same for every layout). Callers do the
+-- checks (the rack must be empty) and the syncing; the same call on the server and on every client gives the same
+-- rack. Board rules: boards that still exist keep what they accept; the tub's board becomes "used parts only",
+-- and "Anything" again when the tub goes.
+-- @return true when the rack is that choice now
+function OSE_Rack.applyChoice(self, choiceIndex)
+    local spec = self[OSE_Rack.SPEC_NAME]
+    local choice = OSE_Registry ~= nil and OSE_Registry.CHOICES[choiceIndex] or nil
+    if spec == nil or choice == nil or spec.layouts == nil or spec.layouts[choice.layout] == nil then return false end
+    local hadTub = spec.tubOn == true
+    if hadTub then OSE_Rack.setOseTub(self, false) end
+    OSE_Rack.applyLayout(self, choice.layout)
+    local fitted = choice.tub == true and OSE_Rack.setOseTub(self, true)
+    for b = (spec.boardCount or 0) + 1, OSE_Rack.MAX_BOARDS do spec.boardMask[b] = nil end
+    local tubBoard = OSE_Registry.TUB.board
+    if fitted then
+        spec.boardMask[tubBoard] = OSE_Catalog.newUsedRule()
+    elseif hadTub then
+        spec.boardMask[tubBoard] = OSE_Catalog.newAnyRule()
+    end
+    dbg("RACK changed in place: choice %d (%s%s), %d board(s)", choiceIndex, spec.layouts[choice.layout].name,
+        fitted and " + used parts tub" or "", spec.boardCount or 0)
+    return true
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -412,7 +569,7 @@ end
 local function entryLook(entry)
     local a = entry.palletAttributes
     if a == nil then return tostring(entry) end
-    local parts = { tostring(a.configFileName), tostring(a.fillType), tostring(a.fillLevel), tostring(entry.oseLabel) }
+    local parts = { tostring(a.configFileName), tostring(a.fillType), tostring(a.fillLevel or 0), tostring(entry.oseLabel) }
     if type(a.configurations) == "table" then
         local keys = {}
         for k in pairs(a.configurations) do keys[#keys + 1] = tostring(k) end
@@ -430,6 +587,7 @@ end
 --- Those lines are replaced by the rack's own: the item's name and how many of it the rack holds.
 OSE_Rack.INFO_MAX_LINES = 12
 OSE_Rack.INFO_MAX_CHARS = 44
+OSE_Rack.INFO_REFRESH_MS = 500
 
 function OSE_Rack:updateInfo(superFunc, infoTable)
     superFunc(self, infoTable)
@@ -442,6 +600,17 @@ function OSE_Rack:updateInfo(superFunc, infoTable)
     end
     if capacityRow == nil then return end
     for i = #infoTable, capacityRow + 1, -1 do table.remove(infoTable, i) end
+
+    -- The game calls this EVERY FRAME while the player stands at the rack. The list is only worked out again when the
+    -- number of stored parts changes, or twice a second; in between the same rows are handed over again.
+    local own = self[OSE_Rack.SPEC_NAME]
+    local count = #(storage.storedObjects or {})
+    local cache = own ~= nil and own.infoCache or nil
+    if cache ~= nil and cache.count == count and (g_time or 0) - cache.time < OSE_Rack.INFO_REFRESH_MS then
+        for _, row in ipairs(cache.rows) do infoTable[#infoTable + 1] = row end
+        return
+    end
+    local firstOwnRow = #infoTable + 1
 
     local lines, byName = {}, {}
     for _, entry in ipairs(storage.storedObjects or {}) do
@@ -469,6 +638,11 @@ function OSE_Rack:updateInfo(superFunc, infoTable)
         end
     end
     if others > 0 then table.insert(infoTable, { title = storage.texts.otherElements or "...", text = tostring(others) }) end
+    if own ~= nil then
+        local rows = {}
+        for i = firstOwnRow, #infoTable do rows[#rows + 1] = infoTable[i] end
+        own.infoCache = { count = count, time = g_time or 0, rows = rows }
+    end
 end
 
 --- Pack a list of stored entries onto their boards.
@@ -655,6 +829,7 @@ function OSE_Rack:saveToXMLFile(xmlFile, key, usedModNames)
     if spec == nil then return end
     xmlFile:setValue(key .. "#layout", spec.layout or OSE_Rack.DEFAULT_LAYOUT)
     xmlFile:setValue(key .. "#marker", spec.markerOn ~= false)
+    xmlFile:setValue(key .. "#tub", spec.tubOn == true)
     local ids = {}
     for b = 1, spec.boardCount or 0 do ids[b] = OSE_Catalog.ruleToText(spec.boardMask[b] or OSE_Catalog.newAnyRule()) end
     xmlFile:setValue(key .. "#boards", table.concat(ids, " "))
@@ -667,12 +842,26 @@ function OSE_Rack:loadFromXMLFile(xmlFile, key)
     dbg("RACK loadFromXMLFile: saved layout %s, boards '%s'", tostring(layout), tostring(boards))
     OSE_Rack.applyLayout(self, layout)
     self:setOseMarker(xmlFile:getValue(key .. "#marker", true))
+    self:setOseTub(xmlFile:getValue(key .. "#tub", false))
     if spec ~= nil and type(boards) == "string" then
         local b = 0
         for id in boards:gmatch("%S+") do
             b = b + 1
             if b <= (spec.boardCount or 0) then spec.boardMask[b] = OSE_Catalog.textToRule(id) end
         end
+    end
+    -- a rack with the tub: its bottom board is for used parts only (also heals racks saved before that rule,
+    -- when the tub was a switch and the board could still say "Anything")
+    if spec ~= nil and spec.tubOn and OSE_Registry ~= nil then
+        local board = OSE_Registry.TUB.board
+        local used = {}
+        for id, state in pairs(spec.boardMask[board] or {}) do
+            local entry = OSE_Catalog.byId[id]
+            if entry ~= nil and entry.usedRow then used[id] = state end
+        end
+        if next(used) == nil then used = OSE_Catalog.newUsedRule() end
+        spec.boardMask[board] = used
+        dbg("RACK loadFromXMLFile: tub rack, bottom board accepts %s", OSE_Catalog.ruleToText(used))
     end
     return true
 end
@@ -681,6 +870,7 @@ function OSE_Rack:onWriteStream(streamId, connection)
     local spec = self[OSE_Rack.SPEC_NAME]
     streamWriteUInt8(streamId, self:getOseLayout())
     streamWriteBool(streamId, self:getOseMarker())
+    streamWriteBool(streamId, self:getOseTub())
     for b = 1, OSE_Rack.MAX_BOARDS do
         streamWriteString(streamId, OSE_Catalog.ruleToText(spec ~= nil and spec.boardMask[b] or nil))
     end
@@ -691,6 +881,7 @@ function OSE_Rack:onReadStream(streamId, connection)
     local layout = streamReadUInt8(streamId)
     OSE_Rack.applyLayout(self, layout)
     self:setOseMarker(streamReadBool(streamId))
+    self:setOseTub(streamReadBool(streamId))
     for b = 1, OSE_Rack.MAX_BOARDS do
         local rule = OSE_Catalog.textToRule(streamReadString(streamId))
         if spec ~= nil and b <= (spec.boardCount or 0) then spec.boardMask[b] = rule end

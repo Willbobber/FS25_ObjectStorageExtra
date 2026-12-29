@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<handTool type="oseOilCanHand">
+    <!-- Object Storage Extra - the 6 litre oil can IN THE HAND. Made and removed by lua/OSE_Tub.lua while the real can
+         (xml/oilCan6L.xml) is hidden; never sold, never saved. The litres stay on the real can. -->
+    <storeData>
+        <name>$l10n_ose_oilCan6LName</name>
+        <image>i3d/icon_OSE_6L.dds</image>
+        <price>0</price>
+        <lifetime>1000</lifetime>
+        <dailyUpkeep>0</dailyUpkeep>
+        <rotation>0</rotation>
+        <brand>NONE</brand>
+        <species>HANDTOOL</species>
+        <category>adsVehicleMaintenance</category>
+        <showInStore>false</showInStore>
+        <canBeSold>false</canBeSold>
+    </storeData>
+    <base canBeDropped="false" canBeSaved="false" canCrouch="true" walkMultiplier="0.95" runMultiplier="0.9">
+        <filename>i3d/oilCan6LHand.i3d</filename>
+        <typeDesc>$l10n_ose_oilCan6LName</typeDesc>
+        <graphics node="graphics" lockFirstPerson="true"/>
+        <handNode node="handNode"/>
+        <firstPersonNode node="firstPersonNode"/>
+    </base>
+    <i3dMappings>
+        <i3dMapping id="graphics" node="0&gt;0"/>
+        <i3dMapping id="pourPivot" node="0&gt;0|0"/>
+        <i3dMapping id="canVisual" node="0&gt;0|0|0|0"/>
+        <i3dMapping id="pourSpout" node="0&gt;0|0|0|1"/>
+        <i3dMapping id="handNode" node="0&gt;1|0"/>
+        <i3dMapping id="firstPersonNode" node="0&gt;2"/>
+    </i3dMappings>
+</handTool>

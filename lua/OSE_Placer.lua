@@ -4,18 +4,21 @@
 --
 --  LShift+L       start / stop placing (on foot)       Enter     place here (placing stays on for the next rack)
 --  LAlt (tap)     placing MODE (wall+floor / wall / free)  Q / E  wall modes: quarter turns; free: turn (hold)
---  LShift (hold)  SNAP to the nearest placed rack through the snap nodes
+--  SNAP is automatic (2026-12-29): near a placed rack the ghost locks to it through the snap nodes.
+--  LShift (hold)  place FREELY instead (no locking)
 --  LShift+O       next LAYOUT (2 / 3 / 4 / 5 boards)   LShift+I  straight / corner rack (Shift+U is the plate stand key)
 --  LShift+K       remove the nearest rack (must be empty; game's own sell)
---  Left Alt is ONLY the mode tap; every "hold + key" combination is on Left Shift.
+--  Left Alt is ONLY the mode tap; every "hold + key" combination is on Left Shift (2026-11-14).
 --
--- RULES:
+-- RULES (2026-11-14):
 --  * a rack always stands on a FLOOR (a solid surface). Looking at a wall puts it on the floor below that spot.
 --  * WALL LOCK on: the rack lines up with the wall (the one you look at, else the nearest one) and, when it is close
 --    enough, sits against it. Q / E then turn it in quarter turns. WALL LOCK off: free turning, the wall is ignored.
 --    Switching wall lock back on squares the rack up with the wall again.
---  * SNAP (hold): the closest allowed pair of snap nodes (one on the ghost, one on a placed rack) wins; the ghost is
---    turned so the two nodes' X axes oppose and moved so the nodes coincide, on the placed rack's floor height.
+--  * SNAP (automatic, off while the snap key is held): the closest allowed pair of snap nodes (one on the ghost,
+--    one on a placed rack) whose resulting place is free wins; the ghost is turned so the two nodes' X axes oppose
+--    and moved so the nodes coincide, on the placed rack's floor height.
+--  * A ghost that would stand INSIDE another rack is never drawn (2026-12-29): only the "overlaps" line shows.
 --
 -- KEYS: OSE_LOCK (snap) and OSE_WALL_LOCK are read straight from the keyboard, using whatever key the action is bound
 -- to in the controls menu. They cannot be normal key events: a lone Left Shift is the game's run key (the game refuses
@@ -129,25 +132,45 @@ local function makeNonPhysical(node)
 end
 
 -- one ghost per rack type: that rack's group taken out of racks.i3d (which holds all the racks under one root)
-local function loadGhost(kind, layoutIndex)
+local function loadGhost(kind, choiceIndex)
+    local choice = OSE_Registry.CHOICES[choiceIndex] or OSE_Registry.CHOICES[OSE_Registry.DEFAULT_LAYOUT]
+    local layoutIndex = choice.layout
     local groupName = OSE_Registry.getGroupName(kind, layoutIndex)
-    local root = g_i3DManager:loadSharedI3DFile(OSE_Registry.I3D, false, false)
+    local i3d = OSE_Registry.getI3d(kind)
+    local root = g_i3DManager:loadSharedI3DFile(i3d, false, false)
     if root == nil or root == 0 then
-        dbg("GHOST could not load %s", tostring(OSE_Registry.I3D))
+        dbg("GHOST could not load %s", tostring(i3d))
         return nil
     end
     local racks = getChildAt(root, 0)
     local node = nil
-    for i = 0, getNumOfChildren(racks) - 1 do
-        local child = getChildAt(racks, i)
-        if getName(child) == groupName then node = child break end
+    if kind.groupIsRoot then
+        -- a kind with its own i3d that holds just that one model (the drum stand): its top node is the model
+        if getName(racks) == groupName then node = racks end
+    else
+        for i = 0, getNumOfChildren(racks) - 1 do
+            local child = getChildAt(racks, i)
+            if getName(child) == groupName then node = child break end
+        end
     end
     if node == nil then
         delete(root)
-        Logging.warning("[OSE] rack group '%s' not found in %s", groupName, OSE_Registry.I3D)
+        Logging.warning("[OSE] rack group '%s' not found in %s", groupName, tostring(i3d))
         return nil
     end
     unlink(node)
+    if choice.tub and not kind.groupIsRoot and getNumOfChildren(root) > 1 then
+        -- the rack with the tub fitted: the tub (second top node of racks.i3d, rack-local) goes onto the ghost
+        local extras = getChildAt(root, 1)
+        for i = 0, getNumOfChildren(extras) - 1 do
+            local child = getChildAt(extras, i)
+            if getName(child) == OSE_Registry.TUB.group then
+                unlink(child)
+                link(node, child)
+                break
+            end
+        end
+    end
     delete(root)
     makeNonPhysical(node)   -- a ghost must never be hit by the rays that position it
     link(getRootNode(), node)
@@ -263,6 +286,7 @@ function OSE_Placer.start()
         snapKeys = getActionKeySets("OSE_LOCK"), wallKeys = getActionKeySets("OSE_WALL_LOCK"),
     }
     if state.index > #variants then state.index = 1 end
+    if OSE_Registry.CHOICES[state.layout] == nil then state.layout = OSE_Registry.DEFAULT_LAYOUT end
     OSE_Placer.active = state
     OSE_Debug.reset()
     dbg("PLACER start: %d rack types, mode %s, snap key [%s], mode key [%s]", #variants,
@@ -288,10 +312,11 @@ end
 
 local function currentVariant(state)
     local variant = state.variants[state.index]
-    if variant.ghosts[state.layout] == nil then
-        variant.ghosts[state.layout] = loadGhost(variant.kind, state.layout) or false
+    local key = variant.kind.noLayouts and 1 or state.layout      -- a kind without layouts has one ghost
+    if variant.ghosts[key] == nil then
+        variant.ghosts[key] = loadGhost(variant.kind, key) or false
     end
-    variant.ghost = variant.ghosts[state.layout]      -- the ghost of the chosen layout
+    variant.ghost = variant.ghosts[key]               -- the ghost of the chosen layout
     return variant
 end
 
@@ -308,10 +333,12 @@ local function hideGhosts(state)
     showGhost(state, nil)
 end
 
--- the closest allowed pair: ghost node <-> node of a placed rack. The ghost must already stand at its free pose.
--- Second result (debug): the closest allowed pair at ANY distance.
+-- every allowed pair within the snap radius, nearest first: ghost node <-> node of a placed rack. The ghost must
+-- already stand at its free pose. Second result (debug): the closest allowed pair at ANY distance.
+local SNAP_KEEP = 0.4          -- the pair already locked is kept until another pair is this much nearer
+local MAX_SNAP_TRIES = 6       -- pairs tried per frame, nearest first
 local function findSnap(ghost, gx, gz)
-    local best, nearest, rackCount = nil, nil, 0
+    local best, nearest, rackCount = {}, nil, 0
     for placeable in pairs(OSE_Registry.racks) do
         local root = placeable.rootNode
         if root ~= nil and entityExists(root) then
@@ -327,8 +354,8 @@ local function findSnap(ghost, gx, gz)
                             if nearest == nil or d < nearest.dist then
                                 nearest = { dist = d, mine = mine, theirs = theirs, placeable = placeable }
                             end
-                            if d <= SNAP_RADIUS and (best == nil or d < best.dist) then
-                                best = { dist = d, mine = mine, theirs = theirs, placeable = placeable }
+                            if d <= SNAP_RADIUS then
+                                best[#best + 1] = { dist = d, mine = mine, theirs = theirs, placeable = placeable }
                             end
                         end
                     end
@@ -336,6 +363,7 @@ local function findSnap(ghost, gx, gz)
             end
         end
     end
+    table.sort(best, function(a, b) return a.dist < b.dist end)
     return best, nearest, rackCount
 end
 
@@ -394,7 +422,7 @@ function OSE_Placer:update(dt)
     end
     state.wallKeyDown = wallKey
     local snapKey = keySetsDown(state.snapKeys)
-    dbgChange("KEY snap", snapKey and "HELD" or "up")
+    dbgChange("KEY snap", snapKey and "HELD (free placing)" or "up (automatic locking)")
 
     -- where the player looks
     local cx, cy, cz = getWorldTranslation(cam)
@@ -531,33 +559,60 @@ function OSE_Placer:update(dt)
         if ghost ~= nil then
             setTranslation(ghost.node, x, y, z)
             setRotation(ghost.node, 0, rotY, 0)
-            if snapKey then
-                local snap, nearest, rackCount = findSnap(ghost, x, z)
-                if snap ~= nil then
+            if not snapKey then
+                -- automatic: the nearest pair whose place is free (a pair that would put the rack into another
+                -- rack is skipped, the next nearest is tried)
+                local candidates, nearest, rackCount = findSnap(ghost, x, z)
+                local freeX, freeZ, freeRot = x, z, rotY
+                local locked = nil
+                -- the pair locked last frame keeps first go while it is nearly as close as the nearest, so the
+                -- ghost does not flip between two pairs that are about the same distance away
+                local last = state.lastSnap
+                if last ~= nil and #candidates > 1 then
+                    for i = 2, #candidates do
+                        local c = candidates[i]
+                        if c.mine.name == last.mine and c.theirs.node == last.theirs and c.dist <= candidates[1].dist + SNAP_KEEP then
+                            table.remove(candidates, i)
+                            table.insert(candidates, 1, c)
+                            break
+                        end
+                    end
+                end
+                for i = 1, math.min(#candidates, MAX_SNAP_TRIES) do
+                    local snap = candidates[i]
+                    setTranslation(ghost.node, freeX, y, freeZ)
+                    setRotation(ghost.node, 0, freeRot, 0)
                     -- turn so the two X axes oppose ...
                     local mdx, _, mdz = localDirectionToWorld(snap.mine.node, 1, 0, 0)
                     local tdx, _, tdz = localDirectionToWorld(snap.theirs.node, 1, 0, 0)
-                    rotY = rotY + math.atan2(-tdx, -tdz) - math.atan2(mdx, mdz)
-                    setRotation(ghost.node, 0, rotY, 0)
+                    local snapRot = freeRot + math.atan2(-tdx, -tdz) - math.atan2(mdx, mdz)
+                    setRotation(ghost.node, 0, snapRot, 0)
                     -- ... then move so the two nodes coincide, on the placed rack's floor
                     local mx, _, mz = getWorldTranslation(snap.mine.node)
                     local tx, _, tz = getWorldTranslation(snap.theirs.node)
                     local _, py, _ = getWorldTranslation(snap.placeable.rootNode)
-                    x, y, z = x + (tx - mx), py, z + (tz - mz)
-                    setTranslation(ghost.node, x, y, z)
+                    local snapX, snapZ = freeX + (tx - mx), freeZ + (tz - mz)
+                    if OSE_Registry.checkPose(kind, snapX, py, snapZ, snapRot) then
+                        x, y, z, rotY, locked = snapX, py, snapZ, snapRot, snap
+                        break
+                    end
+                end
+                setTranslation(ghost.node, x, y, z)
+                setRotation(ghost.node, 0, rotY, 0)
+                state.lastSnap = locked ~= nil and { mine = locked.mine.name, theirs = locked.theirs.node } or nil
+                if locked ~= nil then
                     state.snapped = true
-                    dbgChange("PLACE snap", "SNAPPED ghost %s -> placed %s", snap.mine.name, snap.theirs.name)
+                    dbgChange("PLACE snap", "SNAPPED ghost %s -> placed %s", locked.mine.name, locked.theirs.name)
+                elseif #candidates > 0 then
+                    dbgChange("PLACE snap", "%d pair(s) in reach, but every one would put the rack into another rack", #candidates)
                 elseif nearest ~= nil then
-                    dbgChange("PLACE snap", "key held, %d rack(s) near, closest pair ghost %s / placed %s is %.1f m apart (needs %.1f)",
+                    dbgChange("PLACE snap", "%d rack(s) near, closest pair ghost %s / placed %s is %.1f m apart (needs %.1f)",
                         rackCount, nearest.mine.name, nearest.theirs.name, math.floor(nearest.dist * 10 + 0.5) / 10, SNAP_RADIUS)
                 else
-                    local total = 0
-                    for _ in pairs(OSE_Registry.racks) do total = total + 1 end
-                    dbgChange("PLACE snap", "key held, no pair: %d rack(s) within %d m, %d placed in total, ghost has %d snap nodes",
-                        rackCount, SNAP_SEARCH, total, #ghost.snaps)
+                    dbgChange("PLACE snap", "no pair: %d rack(s) within %d m, ghost has %d snap nodes", rackCount, SNAP_SEARCH, #ghost.snaps)
                 end
             else
-                dbgChange("PLACE snap", "off")
+                dbgChange("PLACE snap", "off (snap key held: free placing)")
             end
         else
             dbgChange("PLACE ghost", "NO ghost model for %s rack", kind.id)
@@ -570,17 +625,24 @@ function OSE_Placer:update(dt)
         drawDebug(state, ghost, wall, x, y, z)
     end
 
-    showGhost(state, state.hasPose and ghost or nil)
+    -- a ghost standing inside another rack is not drawn at all; the "overlaps" line below says why
+    showGhost(state, (state.hasPose and state.reason ~= "body") and ghost or nil)
 
     -- status lines in the help area
-    g_currentMission:addExtraPrintText(string.format(txt("ose_placeType"), txt(kind.nameKey),
-        txt(OSE_Registry.LAYOUTS[state.layout].nameKey)))
+    if kind.noLayouts then
+        g_currentMission:addExtraPrintText(string.format(txt("ose_placeTypeOnly"), txt(kind.nameKey)))
+    else
+        g_currentMission:addExtraPrintText(string.format(txt("ose_placeType"), txt(kind.nameKey),
+            txt(OSE_Registry.CHOICES[state.layout].nameKey)))
+    end
     local wallLabel = keySetLabel(state.wallKeys)
     g_currentMission:addExtraPrintText(string.format(txt("ose_hintMode" .. mode), wallLabel))
     if wallLock and state.hasPose and wall == nil then
         g_currentMission:addExtraPrintText(txt("ose_hintNoWall"))
     end
-    g_currentMission:addExtraPrintText(string.format(txt("ose_hintSnap"), keySetLabel(state.snapKeys)))
+    if ghost and #ghost.snaps > 0 then      -- a model without snap nodes (the drum stand) never locks to a rack
+        g_currentMission:addExtraPrintText(string.format(txt("ose_hintSnap"), keySetLabel(state.snapKeys)))
+    end
     if not state.hasPose then
         g_currentMission:addExtraPrintText(txt("ose_placeFloor"))
     elseif state.reason == "body" then
@@ -607,7 +669,7 @@ function OSE_Placer.confirm()
     end
     local variant = state.variants[state.index]
     dbg("KEY confirm: buying %s rack, layout %d (%s), at %.3f %.3f %.3f rotY %.1f deg (snapped %s, mode %s)", variant.kind.id,
-        state.layout, OSE_Registry.getGroupName(variant.kind, state.layout),
+        state.layout, OSE_Registry.getGroupName(variant.kind, (OSE_Registry.CHOICES[state.layout] or {}).layout) .. ((OSE_Registry.CHOICES[state.layout] or {}).tub and " + tub" or ""),
         state.x, state.y, state.z, math.deg(state.rotY), tostring(state.snapped), MODE_NAMES[OSE_Placer.mode])
     -- the game's own purchase path (ConstructionBrushPlaceable): server validates and charges
     local data = BuyPlaceableData.new()
@@ -668,6 +730,11 @@ function OSE_Placer.removeNearest()
         g_currentMission:showBlinkingWarning(txt("ose_removeNotEmpty"), 4000)   -- parts would be lost with it
         return
     end
+    if best.getOseDrumCount ~= nil and best:getOseDrumCount() > 0 then
+        dbg("KEY remove: drum stand %.1f m away still holds drums", bestDist)
+        g_currentMission:showBlinkingWarning(txt("ose_drumRemoveNotEmpty"), 4000)   -- the drums would be lost with it
+        return
+    end
     local price = best:getSellPrice()
     dbg("KEY remove: asking to sell the rack %.1f m away for %s", bestDist, tostring(price))
     YesNoDialog.show(function(yes)
@@ -696,8 +763,9 @@ end
 function OSE_Placer.variantNext()
     local state = OSE_Placer.active
     if state == nil then return end
-    state.layout = state.layout % #OSE_Registry.LAYOUTS + 1
-    dbg("KEY layout -> %d (%s)", state.layout, OSE_Registry.LAYOUTS[state.layout].group)
+    state.layout = state.layout % #OSE_Registry.CHOICES + 1
+    local choice = OSE_Registry.CHOICES[state.layout]
+    dbg("KEY layout -> %d (%s%s)", state.layout, OSE_Registry.LAYOUTS[choice.layout].group, choice.tub and " + used parts tub" or "")
 end
 function OSE_Placer.variantPrev() cycle(1) end
 
@@ -742,15 +810,75 @@ function OSE_Placer.removePlaceActions()
     OSE_Placer.placeEvents = {}
 end
 
+---------------------------------------------------------------------------------------------------
+-- The "place a rack" line in the on-foot key help can be hidden (GitHub issue 2): a switch on the rack setup screen.
+-- Only the LINE is hidden, the key itself always works. The choice is this player's own and is kept in
+-- <Documents game folder>/modSettings/FS25_ObjectStorageExtra/settings.xml.
+OSE_Placer.showStartKey = true
+OSE_Placer.settingsLoaded = false
+
+local function getSettingsFile()
+    local base = getUserProfileAppPath ~= nil and getUserProfileAppPath() or nil
+    if base == nil then return nil end
+    return base .. "modSettings/FS25_ObjectStorageExtra/settings.xml", base .. "modSettings/", base .. "modSettings/FS25_ObjectStorageExtra/"
+end
+
+function OSE_Placer.loadSettings()
+    if OSE_Placer.settingsLoaded then return end
+    OSE_Placer.settingsLoaded = true
+    local file = getSettingsFile()
+    if file == nil or not fileExists(file) then return end
+    local xml = loadXMLFile("oseSettings", file)
+    if xml == nil or xml == 0 then return end
+    local show = getXMLBool(xml, "oseSettings.showPlaceKey")
+    if show ~= nil then OSE_Placer.showStartKey = show end
+    delete(xml)
+    dbg("SETTINGS read: place key line in the key help %s", OSE_Placer.showStartKey and "shown" or "hidden")
+end
+
+local function saveSettings()
+    local file, parentDir, dir = getSettingsFile()
+    if file == nil then return end
+    pcall(function()
+        createFolder(parentDir)
+        createFolder(dir)
+        local xml = createXMLFile("oseSettings", file, "oseSettings")
+        if xml == nil or xml == 0 then return end
+        setXMLBool(xml, "oseSettings.showPlaceKey", OSE_Placer.showStartKey)
+        saveXMLFile(xml)
+        delete(xml)
+    end)
+end
+
+function OSE_Placer.getShowStartKey()
+    OSE_Placer.loadSettings()
+    return OSE_Placer.showStartKey
+end
+
+--- show / hide the "place a rack" line of the on-foot key help, and remember it
+function OSE_Placer.setShowStartKey(show)
+    show = show == true
+    if OSE_Placer.showStartKey == show and OSE_Placer.settingsLoaded then return end
+    OSE_Placer.settingsLoaded = true
+    OSE_Placer.showStartKey = show
+    local eventId = OSE_Placer.startEventId
+    if eventId ~= nil and eventId ~= "" then
+        pcall(function() g_inputBinding:setActionEventTextVisibility(eventId, show) end)
+    end
+    saveSettings()
+    dbg("SETTINGS place key line in the key help now %s", show and "shown" or "hidden")
+end
+
 PlayerInputComponent.registerActionEvents = Utils.prependedFunction(PlayerInputComponent.registerActionEvents, function(self)
     if not self.player.isOwner then return end
+    OSE_Placer.loadSettings()
     g_inputBinding:beginActionEventsModification(PlayerInputComponent.INPUT_CONTEXT_NAME)
     local ok1, eventId = g_inputBinding:registerActionEvent(InputAction.OSE_PLACE, OSE_Placer,
         OSE_Placer.start, false, true, false, true, nil, false)
     if eventId ~= nil and eventId ~= "" then
         g_inputBinding:setActionEventText(eventId, txt("ose_placeStart"))
-        -- the ONE key shown on foot; every other rack key only appears while placing is on
-        g_inputBinding:setActionEventTextVisibility(eventId, true)
+        -- the ONE key shown on foot (unless the player hid it); every other rack key only appears while placing is on
+        g_inputBinding:setActionEventTextVisibility(eventId, OSE_Placer.showStartKey)
         pcall(function() g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_VERY_LOW) end)   -- bottom of the F1 list, first to drop off
         OSE_Placer.startEventId = eventId
     end

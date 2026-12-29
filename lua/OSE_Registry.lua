@@ -29,6 +29,27 @@ OSE_Registry.KINDS = {
         trigger = { -0.980, -0.355, 1.742, 1.605 },
         faces = { { 0, -1, 0.386 }, { 0, 1, 1.629 }, { 1, 0, 1.778 }, { -1, 0, 1.003 } },
     },
+    {
+        -- the corner the other way round (side arm on -X). Its six groups are in racks.i3d with the others
+        -- (the files were merged 2026-12-22).
+        id = "cornerR", nameKey = "ose_rackCornerRName", groupSuffix = "CornerR",
+        xml = Utils.getFilename("xml/rackCornerR.xml", MOD_DIR),
+        body = { { -1.003, -0.386, 1.003, 0.378 }, { -1.778, -0.386, -1.003, 1.629 } },
+        trigger = { -1.742, -0.355, 0.980, 1.605 },
+        faces = { { 0, -1, 0.386 }, { 0, 1, 1.629 }, { 1, 0, 1.003 }, { -1, 0, 1.778 } },
+    },
+    {
+        -- the OIL DRUM STAND (lua/OSE_DrumStand.lua): not a rack. It is placed with the same placer and keeps clear
+        -- of the racks the same way, but it has no layouts and no snap nodes, so nothing ever locks to it.
+        -- "trigger" = the marked area in front where drum pallets / the oil trolley are set down (and where the
+        -- player stands for the stand's menu).
+        id = "drumStand", nameKey = "ose_drumStandName", isDrumStand = true, noLayouts = true,
+        xml = Utils.getFilename("xml/drumStand.xml", MOD_DIR),
+        i3d = Utils.getFilename("i3d/drumStand.i3d", MOD_DIR), group = "drumStand", groupIsRoot = true,
+        body = { { -1.012, -0.410, 1.012, 0.810 } },
+        trigger = { -1.012, -0.410, 1.012, 2.860 },      -- as wide as the stand: the marker of 2026-12-22 20:34
+        faces = { { 0, -1, 0.410 }, { 0, 1, 0.810 }, { 1, 0, 1.012 }, { -1, 0, 1.012 } },
+    },
 }
 
 -- The six layouts (board sets). Index = the layout number saved with a rack (see OSE_Rack.lua, same order).
@@ -45,11 +66,42 @@ OSE_Registry.DEFAULT_LAYOUT = 6
 
 --- name of a rack's group in racks.i3d, e.g. "3Shelf" or "3ShelfCorner"
 function OSE_Registry.getGroupName(kind, layoutIndex)
+    if kind.group ~= nil then return kind.group end        -- a kind without layouts (the drum stand)
     local layout = OSE_Registry.LAYOUTS[layoutIndex] or OSE_Registry.LAYOUTS[OSE_Registry.DEFAULT_LAYOUT]
     return layout.group .. kind.groupSuffix
 end
 
-OSE_Registry.I3D = Utils.getFilename("i3d/racks.i3d", MOD_DIR)
+OSE_Registry.I3D = Utils.getFilename("i3d/racks.i3d", MOD_DIR)      -- the i3d of every kind without its own "i3d"
+OSE_Registry.CONTAINER = "racks"                                    -- the node in it that holds the rack groups
+
+-- The PARTS TUB: a big plastic tub that can stand on the bottom board of the 2-board rack with the tall bottom gap
+-- (layout 2 = 2Shelf02), on all three kinds: it sits at the rack origin, which is the long back section of the two
+-- corners as well. It is in racks.i3d under its own second root node, so every rack has its own copy: hidden and
+-- without collision until the rack has it switched on (setup screen). While it is on, the parts of the bottom
+-- board's long section go on the tub's floor (the tub's own area nodes) instead of on the board; a corner's side
+-- arm keeps its board.
+OSE_Registry.TUB = {
+    container = "racksExtras", group = "partsTub2Shelf02", area = "partsTub2Shelf02_area01",
+    layout = 2, board = 1,
+}
+
+-- What the placer's "next layout" key steps through: the six layouts, then the 2-board rack with the used parts tub
+-- FITTED (2026-12-22: the tub is chosen when the rack is placed, never added later). The number of the
+-- choice travels with the purchase; OSE_Rack:onLoad turns the tub choice into layout 2 + tub + used parts only.
+OSE_Registry.CHOICES = {}
+for index, layout in ipairs(OSE_Registry.LAYOUTS) do
+    OSE_Registry.CHOICES[index] = { layout = index, nameKey = layout.nameKey }
+end
+OSE_Registry.TUB_CHOICE = #OSE_Registry.CHOICES + 1
+OSE_Registry.CHOICES[OSE_Registry.TUB_CHOICE] = { layout = OSE_Registry.TUB.layout, tub = true, nameKey = "ose_layout2Tub" }
+
+function OSE_Registry.getI3d(kind)
+    return kind ~= nil and kind.i3d or OSE_Registry.I3D
+end
+
+function OSE_Registry.getContainerName(kind)
+    return kind ~= nil and kind.container or OSE_Registry.CONTAINER
+end
 OSE_Registry.racks = {}            -- [placeable] = { kind = , polys = nil until first needed, snaps = nil until first needed }
 
 local TOUCH_TOLERANCE = 0.001      -- rectangles must cut into each other by more than this to count as overlapping
@@ -240,10 +292,11 @@ end
 ---------------------------------------------------------------------------------------------------
 -- the rack whose standing area (player trigger rectangle) a world point is in, or nil
 
-function OSE_Registry.getRackAt(x, y, z)
+function OSE_Registry.getRackAt(x, y, z, wantStand)
     for placeable, info in pairs(OSE_Registry.racks) do
         local root = placeable.rootNode
-        if root ~= nil and entityExists(root) then
+        -- racks and drum stands share this list (placing, footprints); each is only found by its own callers
+        if root ~= nil and entityExists(root) and (info.kind.isDrumStand == true) == (wantStand == true) then
             local lx, ly, lz = worldToLocal(root, x, y, z)
             local t = info.kind.trigger
             if lx >= t[1] and lx <= t[3] and lz >= t[2] and lz <= t[4] and ly > -0.5 and ly < SAME_FLOOR then
@@ -252,6 +305,11 @@ function OSE_Registry.getRackAt(x, y, z)
         end
     end
     return nil
+end
+
+--- the oil drum stand whose marked area a world point is in, or nil
+function OSE_Registry.getStandAt(x, y, z)
+    return OSE_Registry.getRackAt(x, y, z, true)
 end
 
 --- is this point on the shelving itself (inside the frame's footprint, widened by "margin")?
@@ -277,9 +335,12 @@ function OSE_Registry.getFloorInFront(placeable, x, y, z, height)
     local lx = worldToLocal(root, x, y, z)
     local t = info.kind.trigger
     local frontOfFrame = info.kind.body[1][4]              -- the long run's front edge; the standing area lies beyond it
-    local x1 = t[3]
-    for i = 2, #info.kind.body do x1 = math.min(x1, info.kind.body[i][1]) end      -- keep clear of a corner's return
-    local cx = math.max(t[1] + 0.35, math.min(x1 - 0.35, lx))
+    local x0, x1 = t[1], t[3]
+    for i = 2, #info.kind.body do                                                  -- keep clear of a corner's return
+        local r = info.kind.body[i]
+        if r[1] + r[3] > 0 then x1 = math.min(x1, r[1]) else x0 = math.max(x0, r[3]) end   -- return on +X / on -X
+    end
+    local cx = math.max(x0 + 0.35, math.min(x1 - 0.35, lx))
     local cz = frontOfFrame + math.min(0.6, (t[4] - frontOfFrame) * 0.5)
     return localToWorld(root, cx, height or 0.3, cz)
 end

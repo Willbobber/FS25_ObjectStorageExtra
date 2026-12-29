@@ -20,6 +20,9 @@
                    fillUnit   ADS tubs, grease, barrels:   configuration "fillUnit" 1 Lizard, 2 Original, 3 Premium
                    spareTier  ADS spare parts boxes:       1 Aftermarket, 2 OEM, 3 Premium, 5 Used
       brandNames names for the brand choices 1|2|3 (and 5), separated by "|" (optional; default Lizard|Original|Premium)
+      only       a number: this row takes the item ONLY in that brand / tier (5 = ADS used). Choices: No / Yes.
+                 Such a row is a second row for an item that already has its own row above it.
+      usedRow    true = one of the rows the parts tub is set to when it is put on a rack
       stackable  false = never put one on top of another, whatever the gap above the board (default true)
       maxStack   the most that may stand on top of each other, e.g. 2 = a bottom row and a top row
                  (optional; without it as many as the gap above the board allows)
@@ -44,7 +47,6 @@
     <item id="airFilterBox_S" name="Air filter - small (S)"     page="ADS parts" path="objects/airfilterbox/airfilterbox.xml" gradeConfig="design" grade="1" brand="design2"/>
     <item id="airFilterBox_M" name="Air filter - medium (M)"    page="ADS parts" path="objects/airfilterbox/airfilterbox.xml" gradeConfig="design" grade="2" brand="design2"/>
     <item id="airFilterBox_L" name="Air filter - large (L)"     page="ADS parts" path="objects/airfilterbox/airfilterbox.xml" gradeConfig="design" grade="3" brand="design2"/>
-    <item id="airFilter"      name="Air filter - used, bare"    page="ADS parts" path="objects/airfilter/airfilter.xml" brand="design2"/>
     <item id="battery_S"      name="Battery - small (S)"        page="ADS parts" path="objects/battery/battery.xml" gradeConfig="design" grade="1" brand="design2" stackable="false"/>
     <item id="battery_M"      name="Battery - medium (M)"       page="ADS parts" path="objects/battery/battery.xml" gradeConfig="design" grade="2" brand="design2" stackable="false"/>
     <item id="battery_L"      name="Battery - large (L)"        page="ADS parts" path="objects/battery/battery.xml" gradeConfig="design" grade="3" brand="design2" stackable="false"/>
@@ -54,14 +56,19 @@
     <item id="can30MotorOil"  name="Oil tub 30 l - motor oil"    page="ADS parts" path="objects/canister/" file="motoroil30"     brand="fillUnit" maxStack="2" width="0.35" height="0.60" length="0.43"/>
     <item id="can30UttoOil"   name="Oil tub 30 l - transmission" page="ADS parts" path="objects/canister/" file="uttooil30"      brand="fillUnit" maxStack="2" width="0.35" height="0.60" length="0.43"/>
     <item id="can30Hydraulic" name="Oil tub 30 l - hydraulic"    page="ADS parts" path="objects/canister/" file="hydraulicoil30" brand="fillUnit" maxStack="2" width="0.35" height="0.60" length="0.43"/>
+    <item id="can30GearOil"   name="Oil tub 30 l - gear oil"     page="ADS parts" path="objects/canister/" file="gearoil30"      brand="fillUnit" maxStack="2" width="0.35" height="0.60" length="0.43"/>
     <item id="can30Coolant"   name="Tub 30 l - coolant"          page="ADS parts" path="objects/canister/" file="coolant30"      brand="fillUnit" maxStack="2" width="0.35" height="0.60" length="0.43"/>
     <!-- 10 litre tubs: the model is 0.17 across, 0.34 front to back, 0.48 tall (ADS declares 0.35 x 0.25 x 0.5) -->
     <item id="canMotorOil"    name="Oil tub - motor oil"        page="ADS parts" path="objects/canister/" file="motoroil"     brand="fillUnit" stackable="false" width="0.17" height="0.48" length="0.34"/>
     <item id="canUttoOil"     name="Oil tub - transmission"     page="ADS parts" path="objects/canister/" file="uttooil"      brand="fillUnit" stackable="false" width="0.17" height="0.48" length="0.34"/>
     <item id="canHydraulic"   name="Oil tub - hydraulic"        page="ADS parts" path="objects/canister/" file="hydraulicoil" brand="fillUnit" stackable="false" width="0.17" height="0.48" length="0.34"/>
+    <item id="canGearOil"     name="Oil tub - gear oil"         page="ADS parts" path="objects/canister/" file="gearoil"      brand="fillUnit" stackable="false" width="0.17" height="0.48" length="0.34"/>
     <item id="canCoolant"     name="Tub - coolant"              page="ADS parts" path="objects/canister/" file="coolant"      brand="fillUnit" stackable="false" width="0.17" height="0.48" length="0.34"/>
 
     <item id="grease"         name="Grease cartridges / boxes"  page="ADS parts" path="objects/greasecartridge/" brand="fillUnit"/>
+    <!-- added with ADS 0.13 (sizes: the items' own) -->
+    <item id="chainOil"       name="Chain oil bottles / boxes"  page="ADS parts" path="objects/chainservice/" file="chainoil"/>
+    <item id="dieselCan20"    name="Diesel can 20 l"            page="ADS parts" path="objects/dieselcan20/" stackable="false"/>
 
     <!-- ===================== ADS spare parts (one boxed replacement part each; bought in the ADS parts menu) ===================== -->
     <!-- loose screw-on filters (ADS 0.12): the same kind of item as a parts box, with the same four tiers -->
@@ -72,12 +79,25 @@
     <item id="spareBox_M"     name="Spare part - medium box"    page="ADS spare parts" path="objects/sparepartsbox/" file="sparepartsbox.xml"  brand="spareTier" brandNames="Aftermarket|OEM|Premium|Used" width="0.45" height="0.35" length="0.30"/>
     <item id="spareBox_L"     name="Spare part - large box"     page="ADS spare parts" path="objects/sparepartsbox/" file="sparepartsboxl.xml" brand="spareTier" brandNames="Aftermarket|OEM|Premium|Used" width="0.80" height="0.60" length="0.50"/>
 
+    <!-- ===================== ADS USED parts (what comes off a machine; the parts tub is set to all of these) ===================== -->
+    <!-- only="5": the row takes that item ONLY as a used one (ADS tier 5). These rows must stay BELOW the items they
+         repeat. usedRow="true": switched on when the parts tub is put on a rack. -->
+    <item id="airFilter"          name="Used air filter"             page="ADS used parts" path="objects/airfilter/airfilter.xml" brand="design2" usedRow="true"/>
+    <item id="usedFilterEngineOil" name="Used filter - engine oil"   page="ADS used parts" path="objects/engineoilfilter/"    only="5" usedRow="true" width="0.14" height="0.19" length="0.14"/>
+    <item id="usedFilterFuel"      name="Used filter - fuel"         page="ADS used parts" path="objects/fuelfilter/"         only="5" usedRow="true" width="0.14" height="0.23" length="0.14"/>
+    <item id="usedFilterHydraulic" name="Used filter - hydraulic / transmission" page="ADS used parts" path="objects/hydraulicoilfilter/" only="5" usedRow="true" width="0.14" height="0.21" length="0.14"/>
+    <item id="usedSpareBox_S"     name="Used part - small box"       page="ADS used parts" path="objects/sparepartsbox/" file="sparepartsboxs.xml" only="5" usedRow="true" width="0.25" height="0.20" length="0.18"/>
+    <item id="usedSpareBox_M"     name="Used part - medium box"      page="ADS used parts" path="objects/sparepartsbox/" file="sparepartsbox.xml"  only="5" usedRow="true" width="0.45" height="0.35" length="0.30"/>
+    <item id="usedSpareBox_L"     name="Used part - large box"       page="ADS used parts" path="objects/sparepartsbox/" file="sparepartsboxl.xml" only="5" usedRow="true" width="0.80" height="0.60" length="0.50"/>
+
     <!-- ===================== ADS barrels on pallets (forklift only; need a storage with a big enough area) ===================== -->
     <!-- full pallet (4 drums) 1.2 x 1.2 x 1.06 m; half pallet "Small" (2 drums) - give the bay 1.3 x 1.3 x 1.2 m clear -->
     <item id="barrelMotorOil" name="Barrels - motor oil"        page="ADS barrels" path="objects/oilbarrel/" file="motoroil" brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
     <item id="barrelUttoOil"  name="Barrels - transmission oil" page="ADS barrels" path="objects/oilbarrel/" file="uttooil"  brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
     <item id="barrelHydraulic"  name="Barrels - hydraulic oil"        page="ADS barrels" path="objects/oilbarrel/" file="hydraulicoil.xml"      brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
     <item id="barrelHydraulicS" name="Barrels - hydraulic oil (half)" page="ADS barrels" path="objects/oilbarrel/" file="hydraulicoilsmall.xml" brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="0.90"/>
+    <item id="barrelGearOil"    name="Barrels - gear oil"             page="ADS barrels" path="objects/oilbarrel/" file="gearoil" brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
+    <item id="barrelDiesel"     name="Barrels - diesel"               page="ADS barrels" path="objects/oilbarrel/" file="diesel"  stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
     <item id="barrelWaste"      name="Waste drums"                    page="ADS barrels" path="objects/oilbarrel/" file="wastedrums"            stackable="false" forklift="true" width="1.25" height="1.10" length="0.90"/>
     <item id="barrelCoolant"  name="Barrels - coolant"          page="ADS barrels" path="objects/oilbarrel/" file="coolant.xml"      brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="1.25"/>
     <item id="barrelCoolantS" name="Barrels - coolant (half)"   page="ADS barrels" path="objects/oilbarrel/" file="coolantsmall.xml" brand="fillUnit" stackable="false" forklift="true" width="1.25" height="1.10" length="0.90"/>
@@ -98,4 +118,23 @@
     <notRackItem path="objects/farmjack/"/>
     <notRackItem path="objects/tractorjack/"/>
     <notRackItem path="objects/oildraincart/"/>
+    <!-- added with ADS 0.13: a single 200 l drum (stands on the floor or goes on the drum stand), tools and equipment -->
+    <notRackItem path="objects/oilbarrel/loosedrum"/>
+    <notRackItem path="objects/oilbarrel/drumhand"/>
+    <notRackItem path="objects/chainservice/leveroiler"/>
+    <notRackItem path="objects/drumtrolley/"/>
+    <notRackItem path="objects/drumpump/"/>
+    <notRackItem path="objects/drainhose/"/>
+    <notRackItem path="objects/drainpan/"/>
+    <notRackItem path="objects/dieselgenerator/"/>
+    <notRackItem path="objects/roomheaters/"/>
+    <notRackItem path="objects/thermometers/"/>
+    <notRackItem path="objects/electricitymeter/"/>
+    <notRackItem path="objects/poweroutlets/"/>
+    <notRackItem path="objects/cables/"/>
+    <notRackItem path="objects/servicecart/"/>
+    <notRackItem path="objects/fieldserviceskid/"/>
+    <notRackItem path="objects/ivecodaily/"/>
+    <notRackItem path="objects/superdutyworkshop/"/>
+    <notRackItem path="objects/triwallpallet/"/>
 </oseItems>

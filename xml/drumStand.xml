@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<placeable type="oseDrumStand">
+    <annotation>Object Storage Extra - oil drum stand (type oseDrumStand = a plain placeable + lua/OSE_DrumStand.lua).
+i3d/drumStand.i3d holds the stand under one root (0> = drumStand, children in name order:
+0 clearAreas, 1 collisions, 2 floorMarkers, 3 levelAreas, 4 testAreas, 5 tipOcclusionUpdateAreas, 6 visuals).
+The three drum spots (drum01 .. drum03 below the stand mesh) and the drum collisions (drumStand_colDrum01 .. 03) are found
+BY NAME by the Lua, so only the node paths below must be re-checked after a re-export.
+The footprint and the marked area in front (where drum pallets / the trolley are set down) are in lua/OSE_Registry.lua (kind "drumStand").</annotation>
+
+    <storeData>
+        <name>$l10n_ose_drumStandName</name>
+        <functions>
+            <function>$l10n_ose_drumStandFunction</function>
+        </functions>
+        <image>$data/placeables/mapUS/objectStorage/store_objectStorage.png</image>
+        <price>350</price>
+        <dailyUpkeep>0</dailyUpkeep>
+        <lifetime>1000</lifetime>
+        <rotation>0</rotation>
+        <brand>NONE</brand>
+        <species>PLACEABLE</species>
+        <category>storages</category>
+        <brush>
+            <type>placeable</type>
+            <category>decoration</category>
+            <tab>uncategorized</tab>
+        </brush>
+        <canBeSold>true</canBeSold>
+        <showInStore>true</showInStore>
+    </storeData>
+
+    <base>
+        <filename>i3d/drumStand.i3d</filename>
+    </base>
+
+    <placement useRandomYRotation="false" useManualYRotation="true">
+        <testAreas>
+            <testArea startNode="0>4|0" endNode="0>4|0|0"/>
+        </testAreas>
+        <sounds>
+            <place template="smallImp"/>
+        </sounds>
+    </placement>
+
+    <clearAreas>
+        <clearArea startNode="0>0|0" widthNode="0>0|0|1" heightNode="0>0|0|0"/>
+    </clearAreas>
+
+    <!-- furniture: never deform the ground it stands on -->
+    <leveling requireLeveling="false">
+        <levelAreas>
+            <levelArea startNode="0>3|0" widthNode="0>3|0|1" heightNode="0>3|0|0"/>
+        </levelAreas>
+    </leveling>
+
+    <tipOcclusionUpdateAreas>
+        <tipOcclusionUpdateArea startNode="0>5|0" endNode="0>5|0|0"/>
+    </tipOcclusionUpdateAreas>
+
+    <ai>
+        <updateAreas>
+            <updateArea startNode="0>5|0" endNode="0>5|0|0"/>
+        </updateAreas>
+    </ai>
+
+    <!-- deliberately empty: furniture, not a roofed building. The element itself stops the game's
+         "Missing indoor areas" warning. -->
+    <indoorAreas/>
+</placeable>

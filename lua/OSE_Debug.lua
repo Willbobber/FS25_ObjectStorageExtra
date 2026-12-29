@@ -7,7 +7,7 @@
 -- (OSE_Debug.change) so the log stays readable. With the switch off every call returns straight away.
 OSE_Debug = {}
 
-OSE_Debug.ENABLED = false         -- <<< DEBUG SWITCH
+OSE_Debug.ENABLED = false          -- <<< DEBUG SWITCH
 
 local lastValues = {}
 

@@ -77,7 +77,16 @@
             <Text profile="oseSetupRowLabel" id="markerLabel" position="340px 168px"/>
             <MultiTextOption profile="oseSetupRowOption" id="markerOption" position="505px 168px" onClick="onClickMarker"/>
 
-            <Text profile="oseSetupHint" id="hintText" position="340px 96px"/>
+            <!-- the rack itself: which board set / the used parts tub (the placer's list; changes the standing rack at
+                 once, only while it is empty). The ids are still tubLabel / tubOption. -->
+            <Text profile="oseSetupRowLabel" id="tubLabel" position="690px 168px"/>
+            <MultiTextOption profile="oseSetupBoardOption" id="tubOption" position="855px 168px" onClick="onClickTub"/>
+
+            <!-- the "place a rack" line in the on-foot key help: shown / hidden (this player's own choice) -->
+            <Text profile="oseSetupRowLabel" id="placeKeyLabel" position="340px 126px"/>
+            <MultiTextOption profile="oseSetupRowOption" id="placeKeyOption" position="505px 126px" onClick="onClickPlaceKey"/>
+
+            <Text profile="oseSetupHint" id="hintText" position="340px 58px"/>
         </GuiElement>
 
         <BoxLayout profile="fs25_dialogButtonBox">

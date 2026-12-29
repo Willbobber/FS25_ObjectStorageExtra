@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<vehicle type="pallet">
+    <!-- Object Storage Extra - OIL CAN, 6 litres. A loose jug for Advanced Damage System (ADS) service fluid.
+         It is bought EMPTY, is filled from a drum on the oil drum stand, and stays in the world when it is empty.
+         Model: i3d/oilCan6L.i3d (world item) and i3d/oilCan6LHand.i3d (the in-hand version: grip, pour pivot, spout tip - not used by any script yet).
+         The fill types and the shop category exist only while ADS is loaded. -->
+    <storeData>
+        <name>$l10n_ose_oilCan6LName</name>
+        <functions>
+            <function>$l10n_ose_oilCanFunction</function>
+        </functions>
+        <image>i3d/icon_OSE_6L.dds</image>
+        <price>25</price>
+        <allowLeasing>false</allowLeasing>
+        <canBeSold>true</canBeSold>
+        <rotation>0</rotation>
+        <brand>LIZARD</brand>
+        <category>adsVehicleMaintenance</category>
+        <showInStore>true</showInStore>
+        <financeCategory>OTHER</financeCategory>
+        <shopHeight>0.42</shopHeight>
+    </storeData>
+    <base>
+        <typeDesc>$l10n_ose_oilCan6LName</typeDesc>
+        <filename>i3d/oilCan6L.i3d</filename>
+        <size width="0.5" length="0.24" height="0.42"/>
+        <input allowed="false"/>
+        <supportsPickUp>true</supportsPickUp>
+        <canBeReset>true</canBeReset>
+        <components>
+            <component centerOfMass="0 0.05 0" solverIterationCount="2" mass="2"/>
+        </components>
+    </base>
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration name="Empty" price="0">
+                <!-- no start fill: it arrives empty, and it is NOT removed when it is emptied again -->
+                <fillUnits removeVehicleIfEmpty="false">
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypes="ADS_MOTOR_OIL_LIZARD ADS_MOTOR_OIL_ORIGINAL ADS_MOTOR_OIL_PREMIUM ADS_UTTO_OIL_LIZARD ADS_UTTO_OIL_ORIGINAL ADS_UTTO_OIL_PREMIUM ADS_HYDRAULIC_OIL_LIZARD ADS_HYDRAULIC_OIL_ORIGINAL ADS_HYDRAULIC_OIL_PREMIUM ADS_GEAR_OIL_LIZARD ADS_GEAR_OIL_ORIGINAL ADS_GEAR_OIL_PREMIUM ADS_COOLANT_LIZARD ADS_COOLANT_ORIGINAL ADS_COOLANT_PREMIUM" capacity="6" updateMass="false" synchronizeFullFillLevel="true">
+                        <fillRootNode node="component1"/>
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+    <dischargeable requiresTipOcclusionArea="false"/>
+    <dynamicMount triggerNode="dynamicMountTrigger" triggerForceAcceleration="4" additionalMountDistance="0.25" jointTransY="0.05"/>
+    <tensionBeltObject supportsTensionBelts="false"/>
+    <i3dMappings>
+        <i3dMapping id="component1" node="0&gt;" />
+        <i3dMapping id="triggers" node="0&gt;0" />
+        <i3dMapping id="dynamicMountTrigger" node="0&gt;0|0" />
+        <i3dMapping id="canVisual" node="0&gt;1" />
+    </i3dMappings>
+</vehicle>

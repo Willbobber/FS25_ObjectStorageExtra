@@ -1,6 +1,6 @@
 -- Object Storage Extra - the "Set up boards" screen (Shift+R at a rack). Layout: gui/OSE_SetupDialog.xml.
 --
--- The design: a picture of the rack you stand at with the selected board highlighted; a list of the
+-- the spec (2026-11-15): a picture of the rack you stand at with the selected board highlighted; a list of the
 -- items a board can accept, each with ONE click space (No / Lizard / Original / Premium / Any brand); OK locks the
 -- selection in. Coming back later you select the board again and change it.
 --
@@ -69,6 +69,40 @@ function M.onMarkerChanged(rack)
     end
 end
 
+--- a rack's parts tub was put on / taken off (by anyone), or a switch was refused (rack = nil): show the real state.
+-- The tub changes the bottom board's room, so the whole screen is filled again.
+function M.onTubChanged(rack)
+    local dialog = rawget(M, "INSTANCE")
+    if dialog ~= nil and dialog.rack ~= nil and (rack == nil or dialog.rack == rack) and not dialog.rack.isDeleted then
+        local board, page = dialog.board, dialog.page
+        pcall(dialog.setupForRack, dialog)
+        dialog.board = math.max(1, math.min(board or 1, dialog.rack:getOseBoardCount()))
+        dialog.page = math.max(1, math.min(page or 1, #dialog.pages))
+        pcall(function()
+            dialog.boardOption:setState(dialog.board)
+            dialog.pageOption:setState(dialog.page)
+            dialog:loadBoard()
+        end)
+    end
+end
+
+--- is this screen on show right now?
+function M.isOpen()
+    local dialog = rawget(M, "INSTANCE")
+    return dialog ~= nil and dialog.rack ~= nil
+end
+
+-- the "Rack" choice (the GUI elements are still called tubLabel / tubOption): the same list the placer steps
+-- through - the six board sets, then the 2-board rack with the used parts tub. Changing it changes the STANDING
+-- rack at once (2026-12-29: the rack stays where it is, must be empty, free).
+function M:refreshTub()
+    if self.tubLabel ~= nil then self.tubLabel:setVisible(true) end
+    if self.tubOption ~= nil then
+        self.tubOption:setVisible(true)
+        self.tubOption:setState(OSE_Rack.getChoice(self.rack))
+    end
+end
+
 function M:refreshMarker()
     if self.markerOption ~= nil and self.rack ~= nil and self.rack.getOseMarker ~= nil then
         self.markerOption:setState(self.rack:getOseMarker() and 2 or 1)
@@ -104,7 +138,7 @@ function M:setupForRack()
     local layout = OSE_Registry.LAYOUTS[layoutIndex]
 
     self.titleText:setText(string.format("%s - %s", txt("ose_menuSetupTitle"),
-        txt(kind ~= nil and kind.nameKey or "ose_rackStraightName") .. ", " .. txt(layout.nameKey)))
+        txt(kind ~= nil and kind.nameKey or "ose_rackStraightName") .. ", " .. txt(rack:getOseTub() and "ose_layout2Tub" or layout.nameKey)))
     self.boardLabel:setText(txt("ose_setupBoardLabel"))
     self.pageLabel:setText(txt("ose_setupPageLabel"))
     self.hintText:setText(txt("ose_setupScreenHint"))
@@ -112,6 +146,20 @@ function M:setupForRack()
     if self.markerLabel ~= nil then self.markerLabel:setText(txt("ose_setupMarkerLabel")) end
     if self.markerOption ~= nil then self.markerOption:setTexts({ txt("ose_setupMarkerOff"), txt("ose_setupMarkerOn") }) end
     self:refreshMarker()
+    -- the "place a rack" line of the on-foot key help: this player's own choice, not the rack's (OSE_Placer)
+    if self.placeKeyLabel ~= nil then self.placeKeyLabel:setText(txt("ose_setupPlaceKeyLabel")) end
+    if self.placeKeyOption ~= nil then
+        self.placeKeyOption:setTexts({ txt("ose_setupPlaceKeyHidden"), txt("ose_setupPlaceKeyShown") })
+        self.placeKeyOption:setState(OSE_Placer.getShowStartKey() and 2 or 1)
+    end
+    -- the parts tub on the bottom board: also for the whole rack and applied at once; only while that board is empty
+    if self.tubLabel ~= nil then self.tubLabel:setText(txt("ose_setupLayoutLabel")) end
+    if self.tubOption ~= nil then
+        local choiceTexts = {}
+        for c, choice in ipairs(OSE_Registry.CHOICES) do choiceTexts[c] = txt(choice.nameKey) end
+        self.tubOption:setTexts(choiceTexts)
+    end
+    self:refreshTub()
 
     local boardTexts = {}
     for b = 1, rack:getOseBoardCount() do boardTexts[b] = OSE_Interact.boardLabel(rack, b) end
@@ -137,6 +185,11 @@ function M:setupForRack()
         end
     end
     if #self.pages == 0 then self.pages[1] = { name = "-", items = {} } end
+    -- the board under the used parts tub only ever shows the used parts rows
+    self.usedPage = { name = "-", items = {} }
+    for _, entry in ipairs(OSE_Catalog.entries) do
+        if entry.usedRow and #self.usedPage.items < NUM_ROWS then self.usedPage.items[#self.usedPage.items + 1] = entry end
+    end
     local pageTexts = {}
     for i, page in ipairs(self.pages) do pageTexts[i] = page.name end
     self.pageOption:setTexts(pageTexts)
@@ -167,6 +220,9 @@ end
 -- the rows of the current page: names, choices, and the current choice of each
 function M:fillPage()
     local page = self.pages[self.page] or { items = {} }
+    local tubBoard = self.rack ~= nil and self.rack:getOseTub() and self.board == OSE_Registry.TUB.board
+    if tubBoard and self.usedPage ~= nil then page = self.usedPage end
+    if self.pageOption ~= nil then self.pageOption:setDisabled(tubBoard == true) end
     self.rows = {}
     for i = 1, NUM_ROWS do
         local entry = page.items[i]
@@ -219,7 +275,8 @@ function M:refresh()
     local saved = rack:getOseBoardMask(self.board)
     local changed = OSE_Catalog.ruleToText(saved) ~= OSE_Catalog.ruleToText(self.rule)
     self.subText:setText(string.format(txt("ose_setupSub"), OSE_Interact.boardLabel(rack, self.board),
-        OSE_Catalog.describeRule(saved), onBoard) .. (changed and ("  " .. txt("ose_setupUnsaved")) or ""))
+        OSE_Catalog.describeRule(saved), onBoard) .. (changed and ("  " .. txt("ose_setupUnsaved")) or "")
+        .. ((rack:getOseTub() and self.board == OSE_Registry.TUB.board) and ("  " .. txt("ose_setupTubBoard")) or ""))
     self.rackCaption:setText(OSE_Interact.boardLabel(rack, self.board))
 end
 
@@ -232,10 +289,21 @@ function M:onClickBoard(state)
     self:loadBoard()
 end
 
+-- the "place a rack" line in the on-foot key help shown / hidden: applied at once, kept for this player
+function M:onClickPlaceKey(state)
+    OSE_Placer.setShowStartKey(state == 2)
+end
+
 -- floor marker of this rack on / off: sent straight away, no OK needed
 function M:onClickMarker(state)
     if self.rack == nil or type(state) ~= "number" then return end
     OSE_Interact.requestMarker(self.rack, state == 2)
+end
+
+-- the "Rack" choice: sent straight away, no OK needed (the server refuses while the rack holds anything)
+function M:onClickTub(state)
+    if self.rack == nil or type(state) ~= "number" then return end
+    OSE_Interact.requestLayout(self.rack, state)
 end
 
 function M:onClickPage(state)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116">
     <author>Oscar Mods</author>
-    <version>0.0.2.0</version>
+    <version>1.0.0.1</version>
 
     <title>
         <en>Object Storage Extra</en>
@@ -10,9 +10,11 @@
     <description>
         <en><![CDATA[Selective object storage: shelves and racks whose boards each accept only the parts you choose (for example one board for large air filter boxes, one for medium, one for batteries).
 
-Place the racks yourself from on foot (Left Shift + L), snap them into rows and corners, choose 2 to 5 boards, and set what each board accepts (Left Shift + R at a rack). Parts from Advanced Damage System (air filters, batteries, oil and coolant tubs, grease, spare parts boxes) are stored by hand with R, by setting them down in front of the rack, or by pallet, are shown on the boards at their real size, and are taken back out one exact item at a time.
+Place the racks yourself from on foot (Left Shift + L). They lock into rows and corners by themselves (left and right corner pieces), with 2 to 5 boards or 2 boards and a tub for used parts. Set what each board accepts with Left Shift + R at a rack; an empty rack can also be changed to another board set there. Parts from Advanced Damage System (air filters, batteries, oil and coolant canisters, grease, spare parts boxes) are stored by hand with R, by setting them down in front of the rack, or by pallet, are shown on the boards at their real size, and are taken back out one exact item at a time.
 
-Advanced Damage System is needed to have something to store. Early version: multiplayer is not tested yet.]]></en>
+Oil drum stand: holds three Advanced Damage System drums. Look at a spot and press R to put the nearest drum on or to take one off. Oil cans (1, 3 and 6 litres): take one in the hand, fill it at the stand from the drum you look at, and pour it into a machine. An empty can is kept.
+
+Needs Advanced Damage System 0.13 (beta). Multiplayer is not tested yet.]]></en>
     </description>
 	
 	<iconFilename>icon_OSE.dds</iconFilename>
@@ -28,10 +30,25 @@ Advanced Damage System is needed to have something to store. Early version: mult
         <sourceFile filename="lua/OSE_Interact.lua"/>
         <sourceFile filename="lua/OSE_SetupDialog.lua"/>
         <sourceFile filename="lua/OSE_PalletUnload.lua"/>
+        <sourceFile filename="lua/OSE_DrumStandUI.lua"/>
+        <sourceFile filename="lua/OSE_Tub.lua"/>
+        <!-- the racks' section on Real Farm Contracts' laptop and phone; does nothing when that mod is not loaded -->
+        <sourceFile filename="lua/OSE_RFCLink.lua"/>
     </extraSourceFiles>
+
+    <!-- the oil can in the hand (firm grip): see lua/OSE_Tub.lua -->
+    <handToolSpecializations>
+        <specialization name="oseOilCanHand" className="OSE_OilCanHand" filename="lua/OSE_OilCanHand.lua"/>
+    </handToolSpecializations>
+    <handToolTypes>
+        <type name="oseOilCanHand" parent="base" className="HandTool" filename="$dataS/scripts/handTools/HandTool.lua">
+            <specialization name="oseOilCanHand"/>
+        </type>
+    </handToolTypes>
 
     <placeableSpecializations>
         <specialization name="oseRack" className="OSE_Rack" filename="lua/OSE_Rack.lua"/>
+        <specialization name="oseDrumStand" className="OSE_DrumStand" filename="lua/OSE_DrumStand.lua"/>
     </placeableSpecializations>
 
     <placeableTypes>
@@ -39,11 +56,24 @@ Advanced Damage System is needed to have something to store. Early version: mult
         <type name="oseRack" parent="objectStorage" filename="$dataS/scripts/placeables/Placeable.lua">
             <specialization name="oseRack"/>
         </type>
+        <!-- the oil drum stand: a plain placeable + our own three drum spots (no game object storage) -->
+        <type name="oseDrumStand" parent="simplePlaceable" filename="$dataS/scripts/placeables/Placeable.lua">
+            <specialization name="oseDrumStand"/>
+        </type>
     </placeableTypes>
 
     <storeItems>
         <storeItem xmlFilename="xml/rackStraight.xml"/>
         <storeItem xmlFilename="xml/rackCorner.xml"/>
+        <storeItem xmlFilename="xml/rackCornerR.xml"/>
+        <storeItem xmlFilename="xml/drumStand.xml"/>
+        <storeItem xmlFilename="xml/oilCan1L.xml"/>
+        <storeItem xmlFilename="xml/oilCan3L.xml"/>
+        <storeItem xmlFilename="xml/oilCan6L.xml"/>
+        <!-- the cans in the hand: not in the shop, made by lua/OSE_Tub.lua -->
+        <storeItem xmlFilename="xml/oilCan1LHand.xml"/>
+        <storeItem xmlFilename="xml/oilCan3LHand.xml"/>
+        <storeItem xmlFilename="xml/oilCan6LHand.xml"/>
     </storeItems>
 
     <actions>
@@ -101,7 +131,7 @@ Advanced Damage System is needed to have something to store. Early version: mult
         <text name="input_OSE_PLACE"><en>Rack: place from my view / stop placing</en></text>
         <text name="input_OSE_REMOVE"><en>Rack: remove the nearest rack (sell)</en></text>
         <text name="input_OSE_CONFIRM"><en>Rack: place it here</en></text>
-        <text name="input_OSE_LOCK"><en>Rack: snap to the nearest rack (hold)</en></text>
+        <text name="input_OSE_LOCK"><en>Rack: place freely, no locking to other racks (hold)</en></text>
         <text name="input_OSE_WALL_LOCK"><en>Rack: placing mode - wall + floor / wall / free (tap)</en></text>
         <text name="ose_placeStart"><en>Place racks</en></text>
         <text name="ose_removeStart"><en>Remove nearest rack</en></text>
@@ -109,28 +139,31 @@ Advanced Damage System is needed to have something to store. Early version: mult
         <text name="ose_hintMode2"><en>Mode: WALL lock (height where you look) - tap [%s] for free. Q / E = quarter turn</en></text>
         <text name="ose_hintMode3"><en>Mode: FREE - tap [%s] for wall + floor. Q / E = turn</en></text>
         <text name="ose_hintNoWall"><en>No wall near: free turn with Q / E</en></text>
-        <text name="ose_hintSnap"><en>Hold [%s] to snap to the nearest rack</en></text>
+        <text name="ose_hintSnap"><en>Locks to a placed rack by itself. Hold [%s] to place freely.</en></text>
         <text name="ose_placeFloor"><en>Look at a floor or a wall to place the rack</en></text>
         <text name="input_OSE_VARIANT_NEXT"><en>Rack: next layout (number of boards)</en></text>
-        <text name="input_OSE_VARIANT_PREV"><en>Rack: straight / corner</en></text>
+        <text name="input_OSE_VARIANT_PREV"><en>Rack: straight / corner / mirrored corner / oil drum stand</en></text>
         <text name="input_OSE_SETUP"><en>Rack: set up what each board accepts</en></text>
         <text name="input_OSE_TURN_LEFT"><en>Rack: turn left</en></text>
         <text name="input_OSE_TURN_RIGHT"><en>Rack: turn right</en></text>
 
         <text name="ose_rackStraightName"><en>Parts rack</en></text>
         <text name="ose_rackCornerName"><en>Parts rack - corner</en></text>
+        <text name="ose_rackCornerRName"><en>Parts rack - corner (mirrored)</en></text>
         <text name="ose_rackFunction"><en>Shelving for workshop parts. Each board can be set to hold one kind of part.</en></text>
 
         <text name="ose_placeStop"><en>Stop placing</en></text>
         <text name="ose_placeConfirm"><en>Place rack here (or left mouse button)</en></text>
         <text name="ose_placeLock"><en>Lock to nearest rack (hold)</en></text>
         <text name="ose_placeNext"><en>Next layout (boards)</en></text>
-        <text name="ose_placePrev"><en>Straight / corner rack</en></text>
+        <text name="ose_placePrev"><en>Straight / corner / mirrored corner / drum stand</en></text>
         <text name="ose_placeTurnLeft"><en>Turn left</en></text>
         <text name="ose_placeTurnRight"><en>Turn right</en></text>
         <text name="ose_placeType"><en>Rack: %s, %s</en></text>
         <text name="ose_layout1"><en>2 boards (low gap)</en></text>
         <text name="ose_layout2"><en>2 boards (high gap)</en></text>
+        <text name="ose_layout2Tub"><en>2 boards + used parts tub</en></text>
+        <text name="ose_setupTubBoard"><en>This board holds the used parts tub: used parts only.</en></text>
         <text name="ose_layout3"><en>3 boards</en></text>
         <text name="ose_layout4"><en>4 boards (tall gap at the top)</en></text>
         <text name="ose_layout5"><en>4 boards (tall gap at the bottom)</en></text>
@@ -192,5 +225,83 @@ Advanced Damage System is needed to have something to store. Early version: mult
         <text name="ose_setupMarkerLabel"><en>Floor marker</en></text>
         <text name="ose_setupMarkerOn"><en>On</en></text>
         <text name="ose_setupMarkerOff"><en>Off</en></text>
+        <text name="ose_setupPlaceKeyLabel"><en>Place key in key help</en></text>
+        <text name="ose_setupPlaceKeyShown"><en>Shown</en></text>
+        <text name="ose_setupPlaceKeyHidden"><en>Hidden</en></text>
+        <text name="ose_setupLayoutLabel"><en>Rack (must be empty)</en></text>
+        <text name="ose_changeNotEmpty"><en>Empty the rack first: its boards can only be changed while nothing is stored on it.</en></text>
+        <text name="ose_setupTubLabel"><en>Parts tub (bottom)</en></text>
+        <text name="ose_setupTubNotEmpty"><en>Empty the bottom board first: the parts tub can only be put in or taken out while nothing is stored there.</en></text>
+        <text name="ose_drumStandName"><en>Oil drum stand</en></text>
+        <text name="ose_drumStandFunction"><en>Stand for three 200 l drums of service fluid. Set a drum pallet, a single drum or the oil trolley down in front and choose which drum goes on which spot. Fill oil cans and canisters from the drums.</en></text>
+        <text name="ose_placeTypeOnly"><en>Placing: %s</en></text>
+        <text name="ose_drumKey"><en>Drum stand</en></text>
+        <text name="ose_drumKeyAdd"><en>Put %s on spot %d</en></text>
+        <text name="ose_drumKeyTake"><en>Take the drum off spot %d</en></text>
+        <text name="ose_drumKeyNone"><en>Spot %d: no drum near the stand</en></text>
+        <text name="ose_drumKeyCancel"><en>Cancel setting the drum down</en></text>
+        <text name="ose_drumSpotLabel"><en>Spot %d: %s</en></text>
+        <text name="ose_drumSpotFree"><en>free</en></text>
+        <text name="ose_drumPlaceWhat"><en>Drum of spot %d: %s</en></text>
+        <text name="ose_drumPlaceHint"><en>Left mouse button: set the drum down at the outline.  R: cancel.</en></text>
+        <text name="ose_drumPlaceBlocked"><en>The drum cannot stand there. Point at free floor near the stand.  R: cancel.</en></text>
+        <text name="ose_drumNoFloor"><en>The drum cannot stand there</en></text>
+        <text name="ose_drumNothingNear"><en>There is no drum near the stand that can be moved (a drum with a pump fitted stays where it is)</en></text>
+        <text name="ose_drumTitle"><en>Oil drum stand</en></text>
+        <text name="ose_drumSpotN"><en>Spot %d</en></text>
+        <text name="ose_drumSpotEmptyChoice"><en>Empty</en></text>
+        <text name="ose_drumPutOn"><en>Put on: %s  (from the %s)</en></text>
+        <text name="ose_drumTakeOff"><en>Take off, onto the %s</en></text>
+        <text name="ose_drumPallet"><en>pallet</en></text>
+        <text name="ose_drumTrolley"><en>trolley</en></text>
+        <text name="ose_drumEmptyWord"><en>empty</en></text>
+        <text name="ose_drumInFront"><en>In front of the stand:   %s</en></text>
+        <text name="ose_drumNothingInFront"><en>Nothing in the marked area in front. Set a drum pallet or a single drum down there, or park the oil dispenser trolley there, to put drums on. A drum can always come off onto the floor.</en></text>
+        <text name="ose_drumNoAds"><en>Advanced Damage System is not loaded: its drums are what this stand holds.</en></text>
+        <text name="ose_drumHint"><en>Click a spot through its choices, then Apply. Spot 1 is on the left. A drum comes off onto a free place of a pallet in front, onto an empty trolley, or onto the floor. An emptied drum stays on its spot until you take it off.</en></text>
+        <text name="ose_drumApply"><en>Apply</en></text>
+        <text name="ose_drumFailed"><en>That did not work at this drum stand</en></text>
+        <text name="ose_drumNoAccess"><en>This drum stand belongs to another farm</en></text>
+        <text name="ose_drumGone"><en>That drum is no longer there</en></text>
+        <text name="ose_drumNotInArea"><en>That drum is too far from the stand now</en></text>
+        <text name="ose_drumSpotTaken"><en>That spot already holds a drum</en></text>
+        <text name="ose_drumSpotEmpty"><en>That spot is empty</en></text>
+        <text name="ose_drumNoRoom"><en>This drum cannot go there (that place is taken, or it does not take this fluid)</en></text>
+        <text name="ose_drumRemoveNotEmpty"><en>Take the drums off the stand first: they would be lost with it</en></text>
+        <text name="ose_drumTakeOffFloor"><en>Take off, onto the floor in front</en></text>
+        <text name="ose_drumLoose"><en>single drum</en></text>
+        <text name="ose_drumPlaceOf"><en>%s, place %d</en></text>
+        <text name="ose_drumEmptyDrum"><en>Empty drum</en></text>
+        <text name="ose_drumInFrontItem"><en>%s: %d drum(s), %d free place(s)</en></text>
+        <text name="ose_drumOldAds"><en>This drum stand needs Advanced Damage System 0.13.3 or newer</en></text>
+        <text name="ose_drumHasPump"><en>Take the drum pump off that drum first</en></text>
+        <text name="ose_drumIsEmpty"><en>That drum is empty</en></text>
+        <text name="ose_oilCan1LName"><en>Oil can 1 l</en></text>
+        <text name="ose_oilCan3LName"><en>Oil can 3 l</en></text>
+        <text name="ose_oilCan6LName"><en>Oil can 6 l</en></text>
+        <text name="ose_oilCanFunction"><en>Empty oil can for service fluid. Fill it from a drum on the oil drum stand.</en></text>
+        <text name="ose_canPour"><en>Pour</en></text>
+        <text name="ose_canPourInto"><en>Pour into %s</en></text>
+        <text name="ose_canTarget"><en>%s: %s of %s</en></text>
+        <text name="ose_canGoToFiller"><en>The filler is %.1f m away: stand next to it to pour</en></text>
+        <text name="ose_canFillerMark"><en>[ filler ]</en></text>
+        <text name="ose_canFillerHere"><en>[ filler - pour here ]</en></text>
+        <text name="ose_canPutDown"><en>Put the can down</en></text>
+        <text name="ose_canHolds"><en>Oil can: %s, %s of %s</en></text>
+        <text name="ose_canEmpty"><en>Oil can: empty (takes %s)</en></text>
+        <text name="ose_canGripFailed"><en>The can cannot be taken in the hand right now</en></text>
+        <text name="ose_canHandsFull"><en>You cannot carry another tool</en></text>
+        <text name="ose_tubTakeKey"><en>Take the can in hand</en></text>
+        <text name="ose_tubFillKey"><en>Fill the can</en></text>
+        <text name="ose_tubKeyFill"><en>Fill the can from spot %d: %s (%.1f l goes in)</en></text>
+        <text name="ose_tubKeyNoFill"><en>Spot %d: %s</en></text>
+        <text name="ose_tubFillTitle"><en>Fill the can</en></text>
+        <text name="ose_tubFillText"><en>The can holds: %s (it takes %s). Which drum do you fill it from?</en></text>
+        <text name="ose_tubFillChoice"><en>Spot %d: %s, %s in the drum  (%s goes in)</en></text>
+        <text name="ose_tubFull"><en>The can is full</en></text>
+        <text name="ose_tubOtherFluid"><en>The can holds another fluid: fluids are never mixed</en></text>
+        <text name="ose_tubWrongFluid"><en>This can cannot take that fluid</en></text>
+        <text name="ose_tubNoDrums"><en>There is no drum on the stand to fill the can from</en></text>
+        <text name="ose_tubNotHeld"><en>Keep the can in your hand to fill it</en></text>
     </l10n>
 </modDesc>
